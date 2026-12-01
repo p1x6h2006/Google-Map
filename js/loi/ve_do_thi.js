@@ -3,10 +3,9 @@
 // =====================================================
 // [Mục] SẮP XẾP: đặt các đỉnh đều trên một vòng tròn
 function sapXep() {
-    // Chế độ bản đồ: điểm đã có toạ độ thật thì KHÔNG xếp lại vòng tròn (sẽ làm mất vị trí nhà), chỉ đưa tất cả điểm vào khung nhìn
-    if (typeof banDoDangBat === "function" && banDoDangBat() && Object.values(nodes).some(p => p.lng !== undefined)) {
+    // Chế độ bản đồ: vị trí điểm là cố định (theo địa điểm trên ảnh) nên KHÔNG xếp vòng tròn, chỉ đưa tất cả điểm vào khung nhìn
+    if (typeof banDoDangBat === "function" && banDoDangBat()) {
         banDoVuaKhung();
-        veDoThi();
         return;
     }
     const cx = svg.clientWidth / 2, cy = svg.clientHeight / 2;
@@ -19,8 +18,8 @@ function sapXep() {
     veDoThi();
 }
 
-// Bán kính đỉnh: 30 ở sơ đồ phẳng, nhỏ hơn (20) khi vẽ chồng lên bản đồ để không che bản đồ
-const banKinhDinh = () => (typeof banDoDangBat === "function" && banDoDangBat()) ? 20 : 30;
+// Bán kính đỉnh: 30 ở sơ đồ phẳng; khi vẽ chồng lên bản đồ thì nhỏ hơn (12–20, thu nhỏ bản đồ thì đỉnh nhỏ theo) để không che bản đồ
+const banKinhDinh = () => (typeof banDoDangBat === "function" && banDoDangBat()) ? Math.round(Math.max(12, Math.min(20, 8 + 14 * BD.view.s))) : 30;
 
 // =========================================
 // PHÓNG TO / THU NHỎ (nút nằm trên khung đồ thị: #zoomBar trong index.html)
@@ -59,7 +58,7 @@ function el(tag, attrs = {}, parent = gocVe) {
 
 // [Mục] VẼ TOÀN BỘ: xóa svg -> tạo mũi tên -> vẽ cạnh (trước) -> vẽ đỉnh (sau, nằm đè lên)
 function veDoThi() {
-    if (typeof banDoDongBo === "function") banDoDongBo();   // chế độ bản đồ: (x, y) của đỉnh = toạ độ thật chiếu lên màn hình (ban_do.js)
+    if (typeof banDoDongBo === "function") banDoDongBo();   // chế độ bản đồ: (x, y) của đỉnh = toạ độ trên ảnh bản đồ biến đổi theo khung nhìn (ban_do.js)
     svg.innerHTML = "";
     gocVe = svg;
     const defs = el("defs");
@@ -72,6 +71,8 @@ function veDoThi() {
     // Đỉnh + cạnh nằm trong nhóm <g> được phóng to/nhỏ quanh tâm khung; thông báo bên dưới vẫn vẽ ngoài nhóm nên giữ nguyên cỡ chữ
     const tam = tamKhung();
     gocVe = el("g", { id: "noiDungDoThi", transform: `translate(${tam.x} ${tam.y}) scale(${typeof banDoDangBat === "function" && banDoDangBat() ? 1 : zoom}) translate(${-tam.x} ${-tam.y})` });
+
+    if (typeof banDoVeDiemGoc === "function") banDoVeDiemGoc();   // chế độ bản đồ: các địa điểm chưa thêm vào đồ thị (chấm bấm được, ban_do.js)
 
     // Khi ra kết quả cây khung (krHL.an): chỉ vẽ các cạnh thuộc cây khung, các cạnh thừa không vẽ (dữ liệu vẫn còn; "Hủy mô phỏng" sẽ hiện lại)
     edges.forEach((e, index) => { if (krHL && krHL.an && !krHL.chon[index]) return; veCanh(e.x, e.y, index); });
@@ -219,7 +220,7 @@ function veDinh(i) {
     c.addEventListener("mousedown", e => { draggingNode = i; e.preventDefault(); });
     el("text", { x: p.x, y: p.y, class: "node-text" }, g).textContent = nhanDinh(i);
     if (krHL && krHL.nhan && krHL.nhan[i]) veNhanDijkstra(p, krHL.nhan[i], g);   // ô (d, p) của Dijkstra ngay dưới đỉnh
-    if (typeof banDoVeNhan === "function") banDoVeNhan(p, i, g);                   // tên điểm + vòng chọn khi vẽ trên bản đồ (ban_do.js)
+    if (typeof banDoVeNhan === "function") banDoVeNhan(p, i, g);                   // tên điểm + vòng chọn (ban_do.js)
 }
 
 // Ô (d, p) của thuật toán Dijkstra dưới mỗi đỉnh (dijkstra.js): vàng = đã chốt, trắng viền cam = đã có đường tạm, xám = chưa có đường (∞)

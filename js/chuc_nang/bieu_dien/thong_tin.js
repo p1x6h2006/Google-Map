@@ -4,10 +4,12 @@
 
 // Danh sách đỉnh và cạnh
 function htmlDinhCanh() {
-    const text = `<b>Đỉnh:</b> ${dsDinh().map(nhanDinh).join(", ")}<br><b>Cạnh:</b><br>`;
+    // Đỉnh tạo từ địa điểm trên bản đồ (ban_do.js) thì ghi kèm tên: 0 (Tahu coffee)
+    const tenDinh = i => nodes[i] && nodes[i].ten ? ` (${nodes[i].ten})` : "";
+    const text = `<b>Đỉnh:</b> ${dsDinh().map(i => nhanDinh(i) + tenDinh(i)).join(", ")}<br><b>Cạnh:</b><br>`;
     // Cạnh lặp (do người phát thư / Euler thêm vào) ghi dấu *
     const sao = i => canhThemNPT.has(i) ? "*" : "";
-    return text + (edges.length ? edges.map((e, i) => `e${i + 1}${sao(i)}: (${nhanDinh(e.x)},${nhanDinh(e.y)})${sao(i)}<br>`).join("") : "<i>(Không có cạnh)</i><br>") +
+    return text + (edges.length ? edges.map((e, i) => `e${i + 1}${sao(i)}: (${nhanDinh(e.x)},${nhanDinh(e.y)})${sao(i)}${nodes[e.x] && nodes[e.x].ten && nodes[e.y] && nodes[e.y].ten ? ` <small>${nodes[e.x].ten} – ${nodes[e.y].ten}${e.w !== undefined ? ` · ${e.w}` : ""}</small>` : ""}<br>`).join("") : "<i>(Không có cạnh)</i><br>") +
         (canhThemNPT.size ? `<small>* = cạnh lặp (cạnh sao chép được thêm vào, ${canhThemNPT.size} cạnh)</small><br>` : "");
 }
 

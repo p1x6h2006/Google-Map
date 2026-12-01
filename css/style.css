@@ -555,22 +555,25 @@ button:disabled { opacity: .45; pointer-events: none; }
 
 
 /* =====================================================
-   BẢN ĐỒ LÂM ĐỒNG 3D (js/loi/ban_do.js)
-   .khung-ve : khung chứa bản đồ (#banDo, nằm dưới) và SVG đồ thị (#svg, nằm chồng lên)
-   svg.map-mode : SVG trong suốt, chỉ đỉnh (.node) nhận chuột; còn lại chuột đi xuống bản đồ (kéo, xoay, zoom)
+   BẢN ĐỒ ẢNH (js/loi/ban_do.js)
+   .khung-ve : khung chứa ảnh bản đồ (#banDo, nằm dưới) và SVG đồ thị (#svg, nằm chồng lên)
+   svg.map-mode : SVG trong suốt, chỉ đỉnh (.node) và chấm địa điểm (.diem-goc) nhận chuột; còn lại chuột đi xuống bản đồ (kéo, zoom)
 ===================================================== */
-.khung-ve { position: relative; flex: 1 1 auto; min-height: 320px; }
-.khung-ve #banDo { position: absolute; inset: 0; display: none; }
+.khung-ve { position: relative; flex: 1 1 auto; min-height: 320px; overflow: hidden; touch-action: none; }
+.khung-ve #banDo { position: absolute; inset: 0; display: none; overflow: hidden; background: #f5f1e6; cursor: grab; }
+.khung-ve.dang-keo #banDo { cursor: grabbing; }
+#banDoAnh { position: absolute; left: 0; top: 0; max-width: none; transform-origin: 0 0; user-select: none; -webkit-user-drag: none; will-change: transform; }
 .khung-ve #svg { position: absolute; inset: 0; width: 100%; height: 100%; }
 #svg.map-mode { background: transparent; pointer-events: none; cursor: default; }
 #svg.map-mode * { pointer-events: none; }
-#svg.map-mode .node { pointer-events: all; cursor: pointer; }
+#svg.map-mode .node, #svg.map-mode .diem-goc, #svg.map-mode .diem-goc * { pointer-events: all; cursor: pointer; }
 #svg.map-mode .node-text { font-size: 14px; }
 #svg.map-mode .edge-label { stroke: rgba(255,255,255,.92); fill: #0f172a; stroke-width: 4px; }
 #svg.map-mode .edge-label.euler-label { fill: #b45309; }
+.diem-goc-chinh { fill: rgba(255,255,255,.92); stroke: #2563eb; stroke-width: 2.5; transition: r .12s; }
+.diem-goc:hover .diem-goc-chinh { r: 11; fill: #fde68a; stroke: #f59e0b; }
 
 .bd-bar { flex-wrap: wrap; justify-content: flex-start; }
-.bd-bar select { width: auto; margin: 0; padding: 6px 10px; font-size: 13px; font-weight: 700; }
 .bd-bar button { font-size: 13px; }
 .bd-bar button.dang-bat, .bd-che-do button.dang-bat { outline: 3px solid #f59e0b; outline-offset: 1px; filter: brightness(1.12); }
 
@@ -578,9 +581,14 @@ button:disabled { opacity: .45; pointer-events: none; }
 .bd-hang button { flex: 1 1 130px; margin-top: 8px; padding: 9px 8px; font-size: 13px; }
 .bd-chk { display: flex; gap: 8px; align-items: flex-start; margin-top: 12px; font-size: 13px; line-height: 1.4; cursor: pointer; }
 .bd-chk input { width: auto; margin: 3px 0 0; flex: none; }
-.bd-kq { margin-top: 8px; font-size: 13px; }
-.bd-kq-dong { padding: 8px 10px; margin-top: 6px; border: 1px solid var(--line); border-radius: 12px; background: var(--field); }
-.bd-kq-ten { font-size: 12.5px; line-height: 1.35; color: var(--text); }
-.bd-kq-nut { display: flex; gap: 6px; flex-wrap: wrap; }
-.bd-kq-nut button { width: auto; flex: 1 1 auto; margin-top: 6px; padding: 6px 8px; font-size: 12px; }
+#bdVanBan { width: 100%; box-sizing: border-box; margin-top: 8px; padding: 10px 12px; border: 1px solid var(--field-border); border-radius: 12px; background: var(--field); color: var(--text); font: 13px/1.5 inherit; resize: vertical; }
+#bdVanBan:focus { outline: none; border-color: var(--a2); }
+.bd-ds { display: flex; flex-direction: column; gap: 4px; margin-top: 8px; max-height: 300px; overflow-y: auto; padding-right: 2px; }
+.bd-dd { display: flex; gap: 4px; align-items: stretch; }
+.bd-dd button { margin: 0; width: auto; }
+.bd-dd .bd-dd-ten { flex: 1 1 auto; display: flex; align-items: center; gap: 8px; text-align: left; padding: 7px 10px; font-size: 13px; font-weight: 600; border: 1px solid var(--line); border-radius: 10px; background: var(--field); color: var(--text); box-shadow: none; }
+.bd-dd .bd-dd-nhan { flex: none; min-width: 26px; padding: 2px 6px; border-radius: 999px; text-align: center; font-size: 12px; font-weight: 800; background: color-mix(in srgb, var(--a2) 18%, transparent); }
+.bd-dd.co .bd-dd-ten { border-color: var(--a2); background: color-mix(in srgb, var(--a2) 12%, var(--field)); }
+.bd-dd.chon .bd-dd-ten { outline: 2px dashed #f43f5e; outline-offset: 1px; }
+.bd-dd .bd-dd-bo { flex: none; padding: 0 10px; font-size: 13px; border-radius: 10px; }
 @media (max-width: 900px) { .khung-ve { min-height: 280px; } }

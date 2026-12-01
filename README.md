@@ -44,7 +44,7 @@
 | 🌲 **Kruskal** | Cây khung nhỏ nhất: bảng cạnh đã sắp xếp, cạnh chọn/loại, xem từng bước, tô cây khung, nạp ví dụ 33 và bài tập 37 |
 | 🌳 **Prim** | Cây khung nhỏ nhất: chọn đỉnh xuất phát, bảng cạnh ứng viên từng bước, xem từng bước, tô cây khung (xóa cạnh thừa), hủy mô phỏng |
 | 🛣️ **Dijkstra** | Đường đi ngắn nhất từ một đỉnh nguồn (cả 5 loại đồ thị): ô (d, p) hiện ngay dưới mỗi đỉnh, xem từng bước, bảng các bước như file Word, chọn đỉnh đích để tô riêng một đường đi, “Cách giải chi tiết” từng bước, nạp ví dụ 8 đỉnh |
-| 🗺️ **Bản đồ Lâm Đồng 3D** | Đồ thị vẽ chồng lên bản đồ xoay / nghiêng được; điểm đầu tiên luôn là **Nhà**; bấm bản đồ để thêm điểm, trọng số = km đường chim bay |
+| 🗺️ **Bản đồ ảnh cố định** | Đồ thị vẽ chồng lên ảnh bản đồ (kéo + phóng to / thu nhỏ, không xoay); mỗi địa điểm là một điểm, tạo đồ thị bằng cách chọn / gõ **tên địa điểm**; trọng số = mét đường chim bay |
 | 🎨 **3 giao diện** | Light, Premium, Neon |
 | 💾 **Tự động lưu** | Lưu vào `localStorage`, mở lại là có ngay |
 | 🗂️ **Phiên đồ thị** | Mỗi phiên là 1 đồ thị riêng (➕ Phiên mới, ✏️ Đổi tên, 🗑️ Xóa); bấm vào phiên nào thì đồ thị đó hiện ra |
@@ -75,7 +75,7 @@ Dothi/
     │   ├── chinh_sua_canh.js     # Tạo đồ thị, thêm / xóa / sửa cạnh
     │   ├── ve_do_thi.js          # Vẽ đồ thị bằng SVG, kéo đỉnh
     │   └── luu_tru.js            # Phiên đồ thị + tự động lưu / khôi phục / reset (localStorage)
-    │   └── ban_do.js           # Bản đồ Lâm Đồng 3D (MapLibre): chọn nhà, thêm điểm, nối cạnh, ranh giới tỉnh
+    │   └── ban_do.js           # Bản đồ ảnh: kéo / zoom, chọn địa điểm làm đỉnh, nối cạnh, nhập nhanh theo tên
     └── chuc_nang/          # CHỨC NĂNG: các bài toán và cách hiển thị
         ├── bieu_dien/
         │   ├── ma_tran.js        # Ma trận kề, ma trận liên thuộc, ma trận trọng số
@@ -93,7 +93,7 @@ Dothi/
 > ⚠️ **Thứ tự nạp script trong `index.html` (không được đổi):**
 >
 > ```text
-> cau_hinh → trang_thai → kiem_tra → doi_giao_dien → chinh_sua_canh → ve_do_thi → ma_tran → danh_sach_ke → chu_trinh_euler → nguoi_phat_thu → kruskal → prim → dijkstra → cach_giai → thanh_nut → luu_y_loai → thong_tin → (maplibre-gl) → luu_tru → ban_do → chinh
+> cau_hinh → dia_diem → trang_thai → kiem_tra → doi_giao_dien → chinh_sua_canh → ve_do_thi → ma_tran → danh_sach_ke → chu_trinh_euler → nguoi_phat_thu → kruskal → prim → dijkstra → cach_giai → thanh_nut → luu_y_loai → thong_tin → luu_tru → ban_do → chinh
 > ```
 
 ---
@@ -561,21 +561,23 @@ Mỗi thuật toán chỉ cần cung cấp `taoDKEuler()` / `taoDKKruskal()` / `
 
 ---
 
-## 🗺️ Bản đồ Lâm Đồng 3D
+## 🗺️ Bản đồ ảnh cố định
 
-File: `js/loi/ban_do.js` (+ vài dòng móc vào `ve_do_thi.js`, `luu_tru.js`, `index.html`, `css/style.css`). Thư viện: **MapLibre GL JS 4.7.1** nạp từ unpkg (cần mạng). Nền bản đồ miễn phí, không cần khóa API: OpenStreetMap (đường phố), Esri (vệ tinh), OpenTopoMap (địa hình).
+File: `js/loi/ban_do.js` (+ vài dòng móc vào `ve_do_thi.js`, `luu_tru.js`, `thong_tin.js`, `index.html`, `css/style.css`). Dữ liệu: `js/dung_chung/dia_diem.js` (ảnh `assets/ban-do.png` + danh sách địa điểm). Không dùng thư viện bản đồ nào, không cần mạng.
 
-**Cách hoạt động.** Giữ nguyên cách vẽ SVG và mọi thuật toán. Mỗi đỉnh có thêm toạ độ thật `nodes[i] = { x, y, lng, lat, ten }`. Ở chế độ bản đồ, `veDoThi()` gọi `banDoDongBo()` để đặt `(x, y) = map.project([lng, lat])`, rồi vẽ SVG chồng lên bản đồ; bản đồ xoay / nghiêng / zoom thì tự vẽ lại. SVG trong suốt, chỉ đỉnh nhận chuột (để chọn / nối), còn lại chuột đi xuống bản đồ.
+**Cách hoạt động.** Giữ nguyên cách vẽ SVG và mọi thuật toán. Ảnh bản đồ nằm dưới, SVG đồ thị nằm chồng lên. Mỗi đỉnh có thêm toạ độ trên ảnh: `nodes[i] = { x, y, mx, my, id, ten }` (`mx, my` = pixel trong ảnh gốc; `id, ten` = địa điểm). Ở chế độ bản đồ, `veDoThi()` gọi `banDoDongBo()` để đặt `x = mx·s + tx`, `y = my·s + ty` theo khung nhìn `BD.view = { s, tx, ty }`, nên kéo / zoom thì điểm bám đúng vị trí trên ảnh. Bản đồ **không xoay**, các điểm **cố định** (không kéo đỉnh).
 
-**Luồng tạo điểm**
+**Địa điểm = điểm.** Mỗi dòng trong `DIA_DIEM` (`dia_diem.js`) là một điểm: `{ id, ten, x, y }` với `x, y` là pixel trong ảnh gốc 1920 × 1034. Muốn thêm / sửa điểm chỉ cần sửa danh sách này. Địa điểm chưa vào đồ thị hiện là chấm trắng viền xanh bấm được; vào đồ thị rồi thì thành đỉnh mang tên địa điểm.
 
-1. Bản đồ nạp sẵn Lâm Đồng: ranh giới lấy từ OpenStreetMap (Nominatim), phần ngoài tỉnh được làm tối, lưu tạm 30 ngày.
-2. Điểm đầu tiên **luôn là Nhà (đỉnh 0)**: bấm lên bản đồ, tìm địa chỉ rồi bấm *🏠 Làm nhà*, hoặc *📡 Vị trí hiện tại = nhà*. Đỉnh 0 cũng là đỉnh xuất phát mặc định của Euler / Prim / Dijkstra.
-3. Chế độ **📍 Thêm điểm**: bấm bản đồ thêm điểm, tự nối với điểm đang chọn (bắt đầu từ nhà), trọng số = khoảng cách đường chim bay (km). Chế độ **🔗 Nối cạnh**: bấm điểm thứ nhất rồi điểm thứ hai. Chế độ **✋ Chỉ xem**: chỉ chọn điểm.
-4. Mỗi vị trí là một điểm **cố định** (không kéo điểm trên bản đồ). **📏 Tính lại trọng số** cập nhật km của mọi cạnh (dùng sau khi đổi vị trí nhà); **↩ Xóa điểm cuối** xóa điểm vừa thêm cùng các cạnh của nó.
+**Tạo đồ thị theo tên điểm** (mục *🗺️ Bản đồ · tạo đồ thị theo tên điểm*)
 
-**Điều khiển 3D:** kéo chuột trái = di chuyển; giữ chuột phải (hoặc Ctrl + kéo) = xoay và nghiêng; cuộn = zoom. Thanh trên khung đồ thị có ⟲ ⟳ (xoay), ⤒ ⤓ (nghiêng), đổi nền, ⛰️ 3D (địa hình, thử nghiệm: nghiêng nhiều ở vùng núi thì điểm có thể lệch nhẹ), 🎯 Lâm Đồng, 🏠 Nhà và nút **🕸️ Sơ đồ phẳng** để về cách vẽ cũ.
+1. **📍 Thêm điểm**: bấm chấm trên bản đồ hoặc bấm tên trong *Danh sách địa điểm*; điểm mới tự nối với điểm đang chọn (tắt được bằng ô tích).
+2. **🔗 Nối cạnh**: bấm điểm thứ nhất rồi điểm thứ hai (điểm chưa có trong đồ thị sẽ tự được thêm). Hoặc dùng hai ô chọn tên + trọng số rồi bấm *Nối cạnh*.
+3. **⌨️ Tạo nhanh bằng cách gõ tên**: mỗi dòng `Tên A - Tên B` hoặc `Tên A - Tên B - 350` (số cuối là trọng số); một dòng chỉ có một tên là điểm rời. Gõ không dấu, không hoa thường, chỉ cần đủ để nhận ra. *📄 Lấy từ đồ thị hiện tại* điền sẵn văn bản để sửa rồi tạo lại.
+4. **✋ Chỉ xem**: chỉ chọn điểm. **🗑️ Bỏ điểm đang chọn** / nút ✕ cạnh tên: bỏ một điểm (các đỉnh sau dồn lên để chỉ số liên tục). **🧹 Xóa hết**: làm trống đồ thị.
 
-**Dự phòng:** không nạp được thư viện bản đồ (mất mạng, trình duyệt không có WebGL) thì web tự dùng sơ đồ phẳng như trước. Nút *Tạo đồ thị* kiểu cũ vẫn dùng được: các đỉnh được gán toạ độ thật theo vị trí đang hiện trên bản đồ, đỉnh 0 là Nhà.
+**Trọng số.** Mặc định = khoảng cách đường chim bay giữa hai điểm, đơn vị **mét**, tính từ tỉ lệ thanh “100 mét” trong ảnh (125 px = 100 m, hằng `MET_MOI_PX` trong `dia_diem.js`; là số xấp xỉ). *📏 Tính lại trọng số* đặt lại mọi cạnh theo khoảng cách; có thể tự nhập trọng số khác khi nối.
 
-**Lưu:** `lng`, `lat`, `ten` nằm trong `nodes` nên được lưu cùng phiên; cài đặt bản đồ (bật / tắt, nền, địa hình, chế độ bấm) lưu ở khóa `moPhongDoThi.banDo`.
+**Điều khiển bản đồ:** kéo chuột trái = di chuyển; cuộn chuột (hoặc hai ngón trên cảm ứng) = phóng to / thu nhỏ quanh con trỏ; thanh trên khung đồ thị có − / + , *🎯 Toàn bản đồ*, *📌 Vừa các điểm* và nút **🕸️ Sơ đồ phẳng** để về cách vẽ cũ (xếp vòng tròn, kéo đỉnh được; form *Tạo đồ thị* theo số đỉnh chỉ hiện ở chế độ này).
+
+**Lưu:** `mx, my, id, ten` nằm trong `nodes` nên được lưu cùng phiên; cài đặt bản đồ (bật / tắt, chế độ bấm, tự nối) lưu ở khóa `moPhongDoThi.banDoAnh`. Phiên cũ không có `mx, my` vẫn mở được (vị trí lấy theo chỗ đỉnh đang hiện).

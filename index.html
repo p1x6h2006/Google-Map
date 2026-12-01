@@ -6,7 +6,6 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>Mô phỏng đồ thị</title>
     <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns=%22http://www.w3.org/2000/svg%22%20viewBox=%220%200%2064%2064%22%3E%3Crect%20width=%2264%22%20height=%2264%22%20rx=%2214%22%20fill=%22%230f172a%22/%3E%3Cg%20stroke=%22%2360a5fa%22%20stroke-width=%224%22%20stroke-linecap=%22round%22%3E%3Cline%20x1=%2216%22%20y1=%2218%22%20x2=%2248%22%20y2=%2216%22/%3E%3Cline%20x1=%2216%22%20y1=%2218%22%20x2=%2232%22%20y2=%2248%22/%3E%3Cline%20x1=%2248%22%20y1=%2216%22%20x2=%2232%22%20y2=%2248%22/%3E%3C/g%3E%3Cg%20fill=%22%23fbbf24%22%20stroke=%22%23f8fafc%22%20stroke-width=%222.5%22%3E%3Ccircle%20cx=%2216%22%20cy=%2218%22%20r=%227%22/%3E%3Ccircle%20cx=%2248%22%20cy=%2216%22%20r=%227%22/%3E%3Ccircle%20cx=%2232%22%20cy=%2248%22%20r=%227%22/%3E%3C/g%3E%3C/svg%3E">
-    <link rel="stylesheet" href="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.css">
     <link rel="stylesheet" href="css/style.css">
 </head>
 
@@ -65,32 +64,46 @@
                     </div>
                 </details>
 
-                <!-- [Mục] Bản đồ Lâm Đồng 3D: chọn nhà, thêm điểm, nối cạnh (js/loi/ban_do.js) -->
+                <!-- [Mục] Bản đồ: chọn địa điểm thành đỉnh, nối cạnh theo tên (js/loi/ban_do.js, dữ liệu ở js/dung_chung/dia_diem.js) -->
                 <details class="giai mst-menu" id="bdPanel" open>
-                    <summary>🗺️ Bản đồ Lâm Đồng 3D · tạo điểm</summary>
+                    <summary>🗺️ Bản đồ · tạo đồ thị theo tên điểm</summary>
                     <div class="giai-body mst-body">
-                        <div class="note ap-dung" data-loai="1,2,3,4,5">📌 <b>Lưu ý:</b> dùng được cho <b>cả 5 loại</b> đồ thị. Điểm đầu tiên luôn là <b>Nhà</b> (đỉnh 0), cũng là đỉnh xuất phát mặc định của Euler / Prim / Dijkstra.<span class="ap-dung-tt"></span></div>
+                        <div class="note ap-dung" data-loai="1,2,3,4,5">📌 <b>Lưu ý:</b> dùng được cho <b>cả 5 loại</b> đồ thị. Mỗi địa điểm trên bản đồ là <b>một điểm</b>; điểm nào được thêm vào đồ thị sẽ thành một đỉnh mang tên địa điểm đó.<span class="ap-dung-tt"></span></div>
                         <div class="note tip" id="bdBuoc"></div>
 
-                        <label for="bdTim">Tìm địa chỉ (nhà hoặc địa điểm):</label>
-                        <input type="text" id="bdTim" autocomplete="off" placeholder="vd: Đà Lạt, Bảo Lộc, chợ Đà Lạt…" onkeydown="if (event.key === 'Enter') banDoTim()">
-                        <div class="bd-hang">
-                            <button type="button" class="info" onclick="banDoTim()">🔍 Tìm</button>
-                            <button type="button" onclick="banDoViTriToi()">📡 Vị trí hiện tại = nhà</button>
-                        </div>
-                        <div class="bd-kq" id="bdKetQuaTim"></div>
-
-                        <h3>Bấm lên bản đồ để…</h3>
+                        <h3>Bấm bản đồ để…</h3>
                         <div class="bd-hang bd-che-do">
-                            <button type="button" id="bdChe_diem" onclick="banDoDatCheDo('diem')">📍 Thêm điểm</button>
+                            <button type="button" id="bdChe_chon" onclick="banDoDatCheDo('chon')">📍 Thêm điểm</button>
                             <button type="button" id="bdChe_noi" onclick="banDoDatCheDo('noi')">🔗 Nối cạnh</button>
                             <button type="button" id="bdChe_xem" onclick="banDoDatCheDo('xem')">✋ Chỉ xem</button>
                         </div>
-                        <label class="bd-chk"><input type="checkbox" id="bdTuNoi" checked onchange="banDoDatTuNoi(this.checked)"> Điểm mới tự nối với điểm đang chọn (trọng số = km đường chim bay)</label>
+                        <label class="bd-chk"><input type="checkbox" id="bdTuNoi" checked onchange="banDoDatTuNoi(this.checked)"> Điểm mới thêm tự nối với điểm đang chọn (trọng số = khoảng cách đường chim bay, mét)</label>
+
+                        <h3>Danh sách địa điểm</h3>
+                        <div class="note hint">Bấm một tên để thêm vào đồ thị (hoặc chọn nó nếu đã có). ✕ = bỏ khỏi đồ thị.</div>
+                        <div class="bd-ds" id="bdDanhSach"></div>
                         <div class="bd-hang">
-                            <button type="button" class="info" onclick="banDoTinhLaiTrongSo()">📏 Tính lại trọng số (km)</button>
-                            <button type="button" class="danger" onclick="banDoXoaDiemCuoi()">↩ Xóa điểm cuối</button>
+                            <button type="button" class="danger" onclick="banDoXoaDiemChon()">🗑️ Bỏ điểm đang chọn</button>
+                            <button type="button" class="danger" onclick="banDoXoaTatCa()">🧹 Xóa hết</button>
                         </div>
+
+                        <h3>🔗 Nối hai điểm theo tên</h3>
+                        <select id="bdTu"></select>
+                        <select id="bdDen"></select>
+                        <input type="number" id="bdTrongSo" step="any" placeholder="Trọng số (bỏ trống = khoảng cách, mét)">
+                        <div class="bd-hang">
+                            <button type="button" class="success" onclick="banDoNoiTuO()">Nối cạnh</button>
+                            <button type="button" class="info" onclick="banDoTinhLaiTrongSo()">📏 Tính lại trọng số (m)</button>
+                        </div>
+
+                        <h3>⌨️ Tạo nhanh bằng cách gõ tên</h3>
+                        <div class="note hint">Mỗi dòng một cạnh: <code>Tên A - Tên B</code> hoặc <code>Tên A - Tên B - 350</code> (số cuối là trọng số). Gõ không cần đủ dấu / đủ chữ, chỉ cần đủ để nhận ra. Dòng chỉ có một tên = thêm điểm rời. Tạo mới sẽ thay đồ thị hiện tại.</div>
+                        <textarea id="bdVanBan" rows="6" spellcheck="false" placeholder="Tahu coffee - Chợ Hòa Thắng&#10;Chợ Hòa Thắng - Loan Spa - 520&#10;Chùa Bình Sơn - Tahu coffee"></textarea>
+                        <div class="bd-hang">
+                            <button type="button" class="success" onclick="banDoTaoTuVanBan()">✨ Tạo đồ thị từ văn bản</button>
+                            <button type="button" class="info" onclick="banDoXuatVanBan()">📄 Lấy từ đồ thị hiện tại</button>
+                        </div>
+                        <div class="note hint" id="bdKetQuaVB"></div>
                         <div class="note hint" id="bdTrangThai"></div>
                     </div>
                 </details>
@@ -128,6 +141,8 @@
                     </div>
                 </details>
 
+                <!-- Cách tạo cũ theo số đỉnh / số cạnh: chỉ hiện ở chế độ sơ đồ phẳng (ở chế độ bản đồ, tạo đồ thị theo tên điểm ở mục bên trên) -->
+                <div class="bd-chi-phang">
                 <!-- [Mục] Tạo đồ thị mới: nhập số đỉnh, số cạnh (taoDoThi trong chinh_sua_canh.js) -->
                 <label>Số đỉnh:</label>
                 <input type="number" id="soDinh" min="1" value="5">
@@ -137,6 +152,7 @@
                 <div class="note ap-dung" data-loai="1,2,3,4,5">📌 <b>Lưu ý:</b> dùng được cho <b>cả 5 loại</b> đồ thị (vô hướng và có hướng).<span class="ap-dung-tt"></span></div>
                 <div class="note tip">
                     Hướng dẫn: nhập cạnh dạng x y hoặc x y w (w là trọng số), đỉnh từ 0 đến n−1 (hoặc A, B, C… tương ứng). Nhập số hay chữ đều được.
+                </div>
                 </div>
 
                 <hr>
@@ -299,23 +315,16 @@
                     <button type="button" id="zoomVao" title="Phóng to" onclick="phongTo()">+</button>
                     <button type="button" class="zoom-dat-lai" title="Về 100%" onclick="datLaiZoom()">⟲ 100%</button>
                 </div>
-                <!-- Thanh công cụ bản đồ 3D (js/loi/ban_do.js) -->
+                <!-- Thanh công cụ bản đồ (js/loi/ban_do.js): bản đồ cố định, chỉ kéo + phóng to / thu nhỏ -->
                 <div class="zoom-bar bd-bar" id="banDoBar">
-                    <button type="button" id="bdBat" title="Chuyển giữa bản đồ 3D Lâm Đồng và sơ đồ phẳng" onclick="banDoDoiChe()">🗺️ Bản đồ 3D</button>
-                    <button type="button" class="bd-chi-ban-do" title="Xoay trái 30°" onclick="banDoQuay(-30)">⟲</button>
-                    <button type="button" class="bd-chi-ban-do" title="Xoay phải 30°" onclick="banDoQuay(30)">⟳</button>
-                    <button type="button" class="bd-chi-ban-do" title="Nghiêng thêm (nhìn 3D hơn)" onclick="banDoNghieng(10)">⤒ Nghiêng</button>
-                    <button type="button" class="bd-chi-ban-do" title="Nghiêng bớt (nhìn từ trên xuống)" onclick="banDoNghieng(-10)">⤓</button>
-                    <select id="bdNen" class="bd-chi-ban-do" title="Nền bản đồ" onchange="banDoDoiNen(this.value)">
-                        <option value="duong">🗺️ Đường phố</option>
-                        <option value="ve_tinh">🛰️ Vệ tinh</option>
-                        <option value="dia_hinh">🏔️ Địa hình</option>
-                    </select>
-                    <button type="button" class="bd-chi-ban-do" id="bdDiaHinh" title="Bật / tắt địa hình 3D (thử nghiệm)" onclick="banDoDiaHinh()">⛰️ 3D</button>
-                    <button type="button" class="bd-chi-ban-do" title="Xem toàn tỉnh Lâm Đồng" onclick="banDoVeLamDong()">🎯 Lâm Đồng</button>
-                    <button type="button" class="bd-chi-ban-do" title="Bay về nhà" onclick="banDoVeNha()">🏠 Nhà</button>
+                    <button type="button" id="bdBat" title="Chuyển giữa bản đồ và sơ đồ phẳng" onclick="banDoDoiChe()">🕸️ Sơ đồ phẳng</button>
+                    <button type="button" class="bd-chi-ban-do" id="bdZoomRa" title="Thu nhỏ" onclick="banDoZoomNut(1 / 1.3)">−</button>
+                    <span class="bd-chi-ban-do" id="bdZoomPhanTram" title="Mức phóng to hiện tại">100%</span>
+                    <button type="button" class="bd-chi-ban-do" id="bdZoomVao" title="Phóng to" onclick="banDoZoomNut(1.3)">+</button>
+                    <button type="button" class="bd-chi-ban-do" title="Xem toàn bộ bản đồ" onclick="banDoToanBan()">🎯 Toàn bản đồ</button>
+                    <button type="button" class="bd-chi-ban-do" title="Phóng vừa các điểm đã chọn vào đồ thị" onclick="banDoVuaKhung()">📌 Vừa các điểm</button>
                 </div>
-                <!-- Khung vẽ: bản đồ (#banDo) nằm dưới, SVG đồ thị nằm chồng lên -->
+                <!-- Khung vẽ: ảnh bản đồ (#banDo) nằm dưới, SVG đồ thị nằm chồng lên -->
                 <div class="khung-ve" id="khungVe">
                     <div id="banDo"></div>
                     <svg id="svg"></svg>
@@ -331,8 +340,9 @@
         </div>
     </div>
 
-    <!-- ===== NẠP SCRIPT (KHÔNG ĐỔI THỨ TỰ): cau_hinh -> trang_thai -> kiem_tra -> doi_giao_dien -> chinh_sua_canh -> ve_do_thi -> dieu_khien_buoc -> ma_tran -> danh_sach_ke -> thanh_phan_lien_thong -> chu_trinh_euler -> nguoi_phat_thu -> kruskal -> prim -> dijkstra -> duong_di -> cach_giai -> thanh_nut -> luu_y_loai -> thong_tin -> luu_tru -> chinh ===== -->
+    <!-- ===== NẠP SCRIPT (KHÔNG ĐỔI THỨ TỰ): cau_hinh -> dia_diem -> trang_thai -> kiem_tra -> doi_giao_dien -> chinh_sua_canh -> ve_do_thi -> dieu_khien_buoc -> ma_tran -> danh_sach_ke -> thanh_phan_lien_thong -> chu_trinh_euler -> nguoi_phat_thu -> kruskal -> prim -> dijkstra -> duong_di -> cach_giai -> thanh_nut -> luu_y_loai -> thong_tin -> luu_tru -> chinh ===== -->
     <script src="js/dung_chung/cau_hinh.js"></script>
+    <script src="js/dung_chung/dia_diem.js"></script>   <!-- ảnh bản đồ + danh sách địa điểm (mỗi địa điểm = 1 điểm) -->
     <script src="js/dung_chung/trang_thai.js"></script>
     <script src="js/dung_chung/kiem_tra.js"></script>
     <script src="js/giao_dien/doi_giao_dien.js"></script>
@@ -353,9 +363,8 @@
     <script src="js/giao_dien/luu_y_loai.js"></script>
     <script src="js/giao_dien/cuon_ket_qua.js"></script>
     <script src="js/chuc_nang/bieu_dien/thong_tin.js"></script>
-    <script src="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.js"></script>   <!-- bản đồ 3D (nếu không nạp được, web tự về sơ đồ phẳng) -->
     <script src="js/loi/luu_tru.js"></script>
-    <script src="js/loi/ban_do.js"></script>   <!-- bản đồ Lâm Đồng 3D: nạp SAU luu_tru.js, trước chinh.js -->
+    <script src="js/loi/ban_do.js"></script>   <!-- bản đồ ảnh cố định (kéo + zoom): nạp SAU luu_tru.js, trước chinh.js -->
     <script src="js/chinh.js"></script>   <!-- khởi động: khôi phục dữ liệu đã lưu (nạp sau cùng) -->
 
     <!-- ===== HIỆU ỨNG NỀN: phi kiếm bay (chỉ trang trí, không liên quan đồ thị) ===== -->
