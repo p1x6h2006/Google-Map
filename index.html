@@ -137,6 +137,7 @@
                 </div>
 
                 <!-- [Mục] Kiểu nhãn đỉnh/cạnh: Số (0,1,2…) hoặc Chữ (a,b,c…) (chonKieuNhan trong doi_giao_dien.js) -->
+                <label class="bd-chk"><input type="checkbox" id="cheDoNhe" checked onchange="datCheDoNhe(this.checked, true)"> ⚡ Chế độ mượt: tắt hiệu ứng trang trí (phi thuyền bay, kính mờ, animation) cho đỡ giật</label>
                 <div class="theme-switch label-switch">
                     <button class="theme-btn active" id="soNhanBtn" onclick="chonKieuNhan('so')">🔢 Nhãn số</button>
                     <button class="theme-btn" id="chuNhanBtn" onclick="chonKieuNhan('chu')">🔤 Nhãn chữ</button>
@@ -389,6 +390,7 @@
     <!-- ===== HIỆU ỨNG NỀN: phi kiếm bay (chỉ trang trí, không liên quan đồ thị) ===== -->
     <!-- Nền: 8 thanh phi kiếm (màn chọn loại) + 4 thanh bay ngang (màn chính); gốc: 12 (cùng kiểu kiếm của Luu_Tru_Ca_Nhan), 6 màu, bay phía sau, xuyên qua lớp kính mờ của khung đồ thị -->
     <canvas id="swordBg" aria-hidden="true" style="position:fixed;left:0;top:0;width:100%;height:100%;z-index:-1;pointer-events:none"></canvas>
+    <script src="js/giao_dien/che_do_nhe.js"></script>   <!-- công tắc chế độ mượt -->
     <script src="js/giao_dien/hieu_ung_phi_kiem.js"></script>
 </body>
 

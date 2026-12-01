@@ -155,7 +155,7 @@
     }
     function frame(now) {
         requestAnimationFrame(frame);
-        if (document.hidden) { last = now; return; }
+        if (document.hidden || document.body.classList.contains('che-do-nhe')) { last = now; return; }   // chế độ mượt: không vẽ gì
         var dt = Math.min(.05, (now - last) / 1000 || .016); last = now;
         var i;
         var mc = document.getElementById('manHinhChinh'), showH = mc && mc.style.display === 'flex';
