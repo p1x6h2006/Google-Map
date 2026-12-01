@@ -594,8 +594,7 @@ button:disabled { opacity: .45; pointer-events: none; }
 @media (max-width: 900px) { .khung-ve { min-height: 280px; } }
 
 
-/* ===== Chế độ mượt: tắt hiệu ứng trang trí (kính mờ, phi thuyền bay, animation) để kéo bản đồ không giật ===== */
-body.che-do-nhe canvas#swordBg { display: none !important; }
+/* ===== Chế độ mượt: tắt hiệu ứng trang trí (kính mờ, animation) để kéo bản đồ không giật ===== */
 body.che-do-nhe *, body.che-do-nhe *::before, body.che-do-nhe *::after {
     -webkit-backdrop-filter: none !important; backdrop-filter: none !important;
     animation: none !important; transition: none !important;
