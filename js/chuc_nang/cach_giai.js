@@ -401,11 +401,11 @@ function giaiChiTietNPT() {
 
     const sub = i => `P<sub>${i + 1}</sub>`;
     let soPh = 1; for (let i = k.le.length - 1; i > 1; i -= 2) soPh *= i;
-    const tatCa = k.ds.length <= 15;
+    const tatCa = !k.soPhanHoach && k.ds.length <= 15;
     s += gBuoc(5, "Lập các phân hoạch cặp P",
         gDong(`Ghép ${k.le.length} đỉnh lẻ thành ${k.le.length / 2} cặp, có (${k.le.length}−1)!! = ${soPh} cách. Với mỗi cách P<sub>i</sub>, d(P<sub>i</sub>) = tổng khoảng cách của các cặp.`) +
         (tatCa ? k.ds.map((p, i) => gDong(`${sub(i)} = { ${p.pairs.map(q => `(${nhanDinh(q.a)},${nhanDinh(q.b)})`).join(", ")} } ⇒ d(${sub(i)}) = ${p.pairs.map(q => fmt(q.d)).join(" + ")}${p.pairs.length > 1 ? " = " + fmt(p.d) : ""}`)).join("")
-            : gDong(`Có ${k.ds.length} phân hoạch, quá nhiều để liệt kê; chỉ nêu phân hoạch nhỏ nhất: ${sub(k.best)} = { ${k.ds[k.best].pairs.map(q => `(${nhanDinh(q.a)},${nhanDinh(q.b)})`).join(", ")} }.`)));
+            : gDong(`Có ${k.soPhanHoach || k.ds.length} phân hoạch, quá nhiều để liệt kê${k.soPhanHoach ? " (dùng quy hoạch động bitmask để tìm phân hoạch tối ưu)" : ""}; chỉ nêu phân hoạch nhỏ nhất: ${sub(k.best)} = { ${k.ds[k.best].pairs.map(q => `(${nhanDinh(q.a)},${nhanDinh(q.b)})`).join(", ")} }.`)));
 
     const tot = k.ds[k.best];
     s += gBuoc(6, "Chọn phân hoạch nhỏ nhất",

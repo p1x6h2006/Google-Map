@@ -311,7 +311,7 @@ Hiển thị nằm giữa phần **Bậc** và **Ma trận kề**.
 - Bấm **Mô phỏng** / **Tô cả chu trình**: tự thêm các cạnh lặp (xanh lá) vào đồ thị (`apDungPhanHoach` của phân hoạch nhỏ nhất) rồi đi theo hành trình (`chuanBiEuler`). Bấm **Trả lại đồ thị gốc** ở mục Người phát thư để về đồ thị ban đầu.
 - Đồ thị đã có chu trình Euler: hiện thêm độ dài hành trình = `Σw(e)` (cạnh không có `w` tính 1).
 - **Đồ thị có hướng** không có chu trình Euler: vẫn chỉ báo lý do (chưa hỗ trợ hành trình ngắn nhất cho đồ thị có hướng).
-- Giới hạn như người phát thư: không trọng số âm, tối đa 12 đỉnh bậc lẻ.
+- Giới hạn như người phát thư: không trọng số âm, tối đa 20 đỉnh bậc lẻ (quy hoạch động bitmask).
 
 ---
 
@@ -343,7 +343,7 @@ Tìm hành trình **ngắn nhất** đi qua mọi cạnh ít nhất 1 lần rồ
 
 - Không có trọng số âm.
 - Đồ thị phải liên thông.
-- Tối đa 12 đỉnh bậc lẻ. Quá 6 đỉnh lẻ (hơn 15 phân hoạch) chỉ hiện phân hoạch nhỏ nhất.
+- Tối đa 20 đỉnh bậc lẻ: đến 10 đỉnh liệt kê mọi phân hoạch, từ 11 đến 20 đỉnh dùng quy hoạch động bitmask. Quá 6 đỉnh lẻ (hơn 15 phân hoạch) chỉ hiện phân hoạch nhỏ nhất.
 
 **Mô phỏng từng bước** (nút **🎬 Mô phỏng từng bước** ở khung Điều khiển, hoặc 5 nút ⏮ ◀ ▶ ⏩ ⏸ trong bảng kết quả; `taoDKNPT()` kiểu `"npt"` trong `dieu_khien_buoc.js`):
 
@@ -363,7 +363,7 @@ Tìm hành trình **ngắn nhất** đi qua mọi cạnh ít nhất 1 lần rồ
 
 - Dùng lại thuật toán Hierholzer của `chu_trinh_euler.js` (`taoDKEuler("hanhtrinh")`, `hienEuler("hanhtrinh")`), nên hành trình giống hệt mục Euler; hai mục dùng chung đỉnh bắt đầu (`eulerStart`).
 - Chưa thêm cạnh lặp thì tự thêm theo phân hoạch nhỏ nhất (cạnh xanh lá). Đã bấm *Xem Pi* thì đi theo đúng Pi đang xem; đổi sang Pi khác khi đang đi thì hành trình bắt đầu lại từ bước 0.
-- Đồ thị đã có chu trình Euler (mọi đỉnh bậc chẵn) thì đi thẳng, không thêm cạnh. Đồ thị không liên thông, có trọng số âm hoặc quá 12 đỉnh lẻ thì khối này hiện lý do thay vì nút.
+- Đồ thị đã có chu trình Euler (mọi đỉnh bậc chẵn) thì đi thẳng, không thêm cạnh. Đồ thị không liên thông, có trọng số âm hoặc quá 20 đỉnh lẻ thì khối này hiện lý do thay vì nút.
 - Lời giải thích từng bước hiện ở `#htStatus` và ở góc trên trái hình (`eulerHL.kenh = "hanhtrinh"`). Kết quả bên phải có thêm **mục 5. Hành trình** (dãy đỉnh – cạnh, cạnh lặp có dấu `*`).
 - Thanh nút góc phải trên của mục này có thêm **Tô cả hành trình**; **✖ Hủy mô phỏng** bỏ tô màu và trả đồ thị về gốc.
 - Chỉ dùng cho `loai 1–3`.
@@ -581,3 +581,10 @@ File: `js/loi/ban_do.js` (+ vài dòng móc vào `ve_do_thi.js`, `luu_tru.js`, `
 **Điều khiển bản đồ:** kéo chuột trái = di chuyển; cuộn chuột (hoặc hai ngón trên cảm ứng) = phóng to / thu nhỏ quanh con trỏ; thanh trên khung đồ thị có − / + , *🎯 Toàn bản đồ*, *📌 Vừa các điểm* và nút **🕸️ Sơ đồ phẳng** để về cách vẽ cũ (xếp vòng tròn, kéo đỉnh được; form *Tạo đồ thị* theo số đỉnh chỉ hiện ở chế độ này).
 
 **Lưu:** `mx, my, id, ten` nằm trong `nodes` nên được lưu cùng phiên; cài đặt bản đồ (bật / tắt, chế độ bấm, tự nối) lưu ở khóa `moPhongDoThi.banDoAnh`. Phiên cũ không có `mx, my` vẫn mở được (vị trí lấy theo chỗ đỉnh đang hiện).
+
+## Bổ sung cho bài tập lớn
+
+- **Tệp dữ liệu đồ thị (JSON)**: khung “Phiên đồ thị” có nút 💾 Xuất tệp JSON, 📂 Nhập tệp JSON (tạo phiên mới) và 📥 Nạp đồ thị mẫu. Mã: `js/loi/tep_du_lieu.js`. Đồ thị mẫu 25 đỉnh, 30 cạnh, liên thông: `data/do-thi-mau.json` (cùng nội dung với `js/dung_chung/do_thi_mau.js`).
+- **Sửa đỉnh**: khung bản đồ → “✏️ Sửa đỉnh” (đổi tên hiển thị và / hoặc chuyển sang địa điểm khác, giữ các cạnh, tuỳ chọn tính lại trọng số).
+- **So sánh Prim và Kruskal**: tự hiện ở khung kết quả (`js/chuc_nang/so_sanh_mst.js`): tổng trọng số, tập cạnh, cạnh khác nhau nếu có.
+- **Người đưa thư**: đến 10 đỉnh bậc lẻ liệt kê mọi phân hoạch; 11–20 đỉnh dùng quy hoạch động bitmask (`phanHoachCapToiUu`).

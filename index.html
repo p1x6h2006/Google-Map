@@ -53,6 +53,14 @@
                     <button class="info" onclick="doiTenPhien()">✏️ Đổi tên</button>
                     <button class="danger" onclick="xoaPhien()">🗑️ Xóa</button>
                 </div>
+                <!-- [Mục] Tệp dữ liệu đồ thị (tep_du_lieu.js): xuất / nhập file JSON -->
+                <div class="phien-btns">
+                    <button class="info" onclick="xuatTepDoThi()">💾 Xuất tệp JSON</button>
+                    <button class="info" onclick="$('tepNhap').click()">📂 Nhập tệp JSON</button>
+                    <button class="success" onclick="napDoThiMau()">📥 Nạp đồ thị mẫu (25 đỉnh)</button>
+                    <input type="file" id="tepNhap" accept=".json,application/json" style="display:none" onchange="nhapTepDoThi(this)">
+                </div>
+                <div class="note hint" id="tepTrangThai">Tệp JSON gồm danh sách đỉnh và danh sách cạnh (kèm trọng số). Nhập tệp sẽ tạo một phiên mới.</div>
                     </div>
                 </details>
 
@@ -95,6 +103,14 @@
                             <button type="button" class="success" onclick="banDoNoiTuO()">Nối cạnh</button>
                             <button type="button" class="info" onclick="banDoTinhLaiTrongSo()">📏 Tính lại trọng số (m)</button>
                         </div>
+
+                        <h3>✏️ Sửa đỉnh</h3>
+                        <div class="note hint">Chọn đỉnh, rồi đổi tên hiển thị và / hoặc chuyển nó sang một địa điểm khác (các cạnh được giữ nguyên).</div>
+                        <select id="bdSuaDinh"></select>
+                        <input type="text" id="bdTenMoi" autocomplete="off" placeholder="Tên mới (bỏ trống = giữ tên)">
+                        <select id="bdDiaDiemMoi"></select>
+                        <label class="bd-chk"><input type="checkbox" id="bdSuaTinhLai" checked> Khi đổi địa điểm: tính lại trọng số các cạnh của đỉnh (mét)</label>
+                        <div class="bd-hang"><button type="button" class="success" onclick="banDoSuaDinh()">Sửa đỉnh</button></div>
 
                         <h3>⌨️ Tạo nhanh bằng cách gõ tên</h3>
                         <div class="note hint">Mỗi dòng một cạnh: <code>Tên A - Tên B</code> hoặc <code>Tên A - Tên B - 350</code> (số cuối là trọng số). Gõ không cần đủ dấu / đủ chữ, chỉ cần đủ để nhận ra. Dòng chỉ có một tên = thêm điểm rời. Tạo mới sẽ thay đồ thị hiện tại.</div>
@@ -343,6 +359,7 @@
     <!-- ===== NẠP SCRIPT (KHÔNG ĐỔI THỨ TỰ): cau_hinh -> dia_diem -> trang_thai -> kiem_tra -> doi_giao_dien -> chinh_sua_canh -> ve_do_thi -> dieu_khien_buoc -> ma_tran -> danh_sach_ke -> thanh_phan_lien_thong -> chu_trinh_euler -> nguoi_phat_thu -> kruskal -> prim -> dijkstra -> duong_di -> cach_giai -> thanh_nut -> luu_y_loai -> thong_tin -> luu_tru -> chinh ===== -->
     <script src="js/dung_chung/cau_hinh.js"></script>
     <script src="js/dung_chung/dia_diem.js"></script>   <!-- ảnh bản đồ + danh sách địa điểm (mỗi địa điểm = 1 điểm) -->
+    <script src="js/dung_chung/do_thi_mau.js"></script>   <!-- đồ thị mẫu 25 đỉnh (khớp data/do-thi-mau.json) -->
     <script src="js/dung_chung/trang_thai.js"></script>
     <script src="js/dung_chung/kiem_tra.js"></script>
     <script src="js/giao_dien/doi_giao_dien.js"></script>
@@ -356,6 +373,7 @@
     <script src="js/chuc_nang/nguoi_phat_thu.js"></script>
     <script src="js/chuc_nang/kruskal.js"></script>
     <script src="js/chuc_nang/prim.js"></script>
+    <script src="js/chuc_nang/so_sanh_mst.js"></script>   <!-- so sánh Prim và Kruskal -->
     <script src="js/chuc_nang/dijkstra.js"></script>
     <script src="js/chuc_nang/duong_di.js"></script>
     <script src="js/chuc_nang/cach_giai.js"></script>
@@ -364,6 +382,7 @@
     <script src="js/giao_dien/cuon_ket_qua.js"></script>
     <script src="js/chuc_nang/bieu_dien/thong_tin.js"></script>
     <script src="js/loi/luu_tru.js"></script>
+    <script src="js/loi/tep_du_lieu.js"></script>   <!-- xuất / nhập tệp dữ liệu đồ thị (JSON) -->
     <script src="js/loi/ban_do.js"></script>   <!-- bản đồ ảnh cố định (kéo + zoom): nạp SAU luu_tru.js, trước chinh.js -->
     <script src="js/chinh.js"></script>   <!-- khởi động: khôi phục dữ liệu đã lưu (nạp sau cùng) -->
 

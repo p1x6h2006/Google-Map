@@ -10,7 +10,7 @@
 //   4) m(G) = min d(Pi). Chọn Pi nhỏ nhất, thêm vào đồ thị các cạnh dọc theo đường đi ngắn nhất
 //      của từng cặp (cạnh sao chép, màu xanh lá) -> mọi đỉnh bậc chẵn -> có chu trình Euler.
 //   Tổng chiều dài hành trình = Σw(e) + m(G).
-// Giới hạn: không có trọng số âm; tối đa 12 đỉnh bậc lẻ (10395 phân hoạch).
+// Giới hạn: không có trọng số âm; ≤ 10 đỉnh bậc lẻ liệt kê mọi phân hoạch; 11–20 đỉnh dùng quy hoạch động bitmask (chỉ hiện phân hoạch tối ưu).
 // Trạng thái dùng chung (trang_thai.js): npt (kết quả), canhThemNPT (chỉ số các cạnh đã thêm), nptThongBao.
 // Cạnh thêm vào là cạnh SONG SONG nên đơn đồ thị (loai 1) tự chuyển sang đa đồ thị (loai 2).
 // MÔ PHỎNG TỪNG BƯỚC (5 nút trong dieu_khien_buoc.js, kiểu "npt"): taoDKNPT() — gốc → đỉnh bậc lẻ → chọn phân hoạch → ghép từng cặp
@@ -53,6 +53,32 @@ function cacPhanHoachCap(list) {
     return out;
 }
 
+// Số đỉnh bậc lẻ tối đa còn liệt kê MỌI phân hoạch (10 đỉnh -> 945 phân hoạch); nhiều hơn thì dùng quy hoạch động bitmask
+const GIOI_HAN_LIET_KE = 10;
+// Giới hạn của quy hoạch động: 2^k trạng thái (k = 20 -> ~1 triệu trạng thái, vẫn chạy nhanh)
+const GIOI_HAN_DINH_LE = 20;
+const soPhanHoachCap = k => { let r = 1; for (let i = k - 1; i > 1; i -= 2) r *= i; return r; };   // (k-1)!!
+
+// Ghép cặp tối ưu bằng quy hoạch động bitmask: f[mask] = tổng khoảng cách nhỏ nhất để ghép hết các đỉnh trong mask.
+// Luôn ghép đỉnh lẻ có chỉ số thấp nhất trong mask với một đỉnh còn lại => mỗi phân hoạch chỉ xét 1 lần. Độ phức tạp O(2^k · k).
+const soBit = x => { let c = 0; for (; x; x &= x - 1) c++; return c; };
+function phanHoachCapToiUu(le, D) {
+    const k = le.length, day = (1 << k) - 1, f = new Float64Array(day + 1).fill(Infinity), tr = new Int16Array(day + 1).fill(-1);
+    f[0] = 0;
+    for (let mask = 1; mask <= day; mask++) {
+        if (soBit(mask) % 2) continue;                                                      // số đỉnh trong mask phải chẵn
+        const i = 31 - Math.clz32(mask & -mask);                                            // bit thấp nhất
+        for (let j = i + 1; j < k; j++) {
+            if (!(mask >> j & 1)) continue;
+            const con = mask & ~(1 << i) & ~(1 << j), c = f[con] + D[le[i]][le[j]];
+            if (c < f[mask] - 1e-12) { f[mask] = c; tr[mask] = j; }
+        }
+    }
+    const out = [];
+    for (let mask = day; mask;) { const i = 31 - Math.clz32(mask & -mask), j = tr[mask]; out.push([le[i], le[j]]); mask &= ~(1 << i) & ~(1 << j); }
+    return out;
+}
+
 // ---- Giải bài toán: tính mọi thứ rồi lưu vào npt ----
 function tinhNguoiPhatThu() {
     const kq = { goc: edges.map(e => ({ ...e })), loaiGoc: loaiHienTai(), daApDung: null, loi: null };
@@ -70,7 +96,7 @@ function tinhNguoiPhatThu() {
     kq.le = dsDinh().filter(i => deg[i] % 2 === 1);
     kq.ds = []; kq.best = null; kq.m = 0;
     if (!kq.le.length) return kq;
-    if (kq.le.length > 12) { kq.loi = `Có ${kq.le.length} đỉnh bậc lẻ, quá nhiều để duyệt các phân hoạch cặp (tối đa 12).`; return kq; }
+    if (kq.le.length > GIOI_HAN_DINH_LE) { kq.loi = `Có ${kq.le.length} đỉnh bậc lẻ, vượt giới hạn ${GIOI_HAN_DINH_LE} đỉnh của quy hoạch động ghép cặp.`; return kq; }
 
     // Khoảng cách ngắn nhất: Floyd–Warshall, có lưu đỉnh kế tiếp để dựng lại đường đi
     const D = dsDinh().map(i => dsDinh().map(j => i === j ? 0 : Infinity));
@@ -84,6 +110,15 @@ function tinhNguoiPhatThu() {
     }
     const duong = (a, b) => { const p = [a]; while (a !== b) { a = next[a][b]; p.push(a); } return p; };
 
+    if (kq.le.length > GIOI_HAN_LIET_KE) {
+        // Quá nhiều phân hoạch để liệt kê (số phân hoạch = (k-1)!!): quy hoạch động theo bitmask, chỉ giữ phân hoạch tối ưu
+        const p = phanHoachCapToiUu(kq.le, D);
+        kq.ds = [{ pairs: p.map(([a, b]) => ({ a, b, d: D[a][b], path: duong(a, b) })), d: 0 }];
+        kq.ds[0].d = kq.ds[0].pairs.reduce((s, q) => s + q.d, 0);
+        kq.soPhanHoach = soPhanHoachCap(kq.le.length);
+        kq.best = 0; kq.m = kq.ds[0].d;
+        return kq;
+    }
     kq.ds = cacPhanHoachCap(kq.le).map(p => {
         const pairs = p.map(([a, b]) => ({ a, b, d: D[a][b], path: duong(a, b) }));
         return { pairs, d: pairs.reduce((s, q) => s + q.d, 0) };
@@ -224,7 +259,7 @@ function taoDKNPT() {
             else if (!K) msg = "Mọi đỉnh đều bậc chẵn ⇒ đã có chu trình Euler: m(G) = 0, không cần thêm cạnh.";
             else if (j === 1) msg = `Tìm đỉnh bậc lẻ: Vo(G) = { ${kq.le.map(nhanDinh).join(", ")} } (${kq.le.length} đỉnh, tô cam).`;
             else if (j === 2) msg = `Chọn ${sub(pi)} = { ${P.pairs.map(cap).join(", ")} }: d(${sub(pi)}) = ${P.pairs.map(q => fmt(q.d)).join(" + ")}${K > 1 ? " = " + fmt(P.d) : ""}` +
-                (pi === kq.best ? ` là nhỏ nhất${kq.ds.length > 1 ? ` trong ${kq.ds.length} phân hoạch` : ""}.` : " (phân hoạch đang xem).");
+                (pi === kq.best ? ` là nhỏ nhất${kq.soPhanHoach ? ` trong ${kq.soPhanHoach} phân hoạch` : kq.ds.length > 1 ? ` trong ${kq.ds.length} phân hoạch` : ""}.` : " (phân hoạch đang xem).");
             else if (j <= K + 2) {
                 const q = P.pairs[j - 3];
                 msg = `Ghép cặp ${j - 2}/${K}: ${cap(q)} đi qua [${q.path.map(nhanDinh).join("→")}], sao chép ${q.path.length - 1} cạnh (d = ${fmt(q.d)}).`;
@@ -308,7 +343,7 @@ function htmlNguoiPhatThu() {
     if (!npt) return text + '<div class="npt-wrap" id="nptKetQua"><i>Bấm nút “Phân tích &amp; giải bài toán” ở khung Điều khiển để xem lời giải, hoặc “Mô phỏng từng bước” để xem từng bước.</i></div>';
     if (npt.loi) return text + `<div class="npt-wrap" id="nptKetQua"><div class="euler-no">✖ ${npt.loi}</div></div>`;
 
-    const { ds, best, le, m } = npt, tatCa = ds.length <= 15;
+    const { ds, best, le, m } = npt, tatCa = !npt.soPhanHoach && ds.length <= 15;
     const sub = i => `P<sub>${i + 1}</sub>`;
     text += '<div class="npt-wrap" id="nptKetQua">';
     text += `<div class="npt-step"><b>1. Tổng các cạnh ban đầu:</b> Σw(e) = ${fmt(npt.tong)}</div>`;
@@ -320,7 +355,7 @@ function htmlNguoiPhatThu() {
         const hien = tatCa ? ds.map((_, i) => i) : [best];
         text += `<div class="npt-step"><b>3. ${tatCa
             ? `Tập hợp các phân hoạch cặp:</b> P = { ${ds.map((_, i) => sub(i)).join(", ")} }`
-            : `Có ${ds.length} phân hoạch cặp (quá nhiều để liệt kê).</b> Chỉ hiện phân hoạch nhỏ nhất:`}</div>`;
+            : `Có ${npt.soPhanHoach || ds.length} phân hoạch cặp (quá nhiều để liệt kê${npt.soPhanHoach ? "; chương trình dùng quy hoạch động bitmask để tìm ngay phân hoạch tối ưu" : ""}).</b> Chỉ hiện phân hoạch nhỏ nhất:`}</div>`;
         text += hien.map(i => {
             const p = ds[i], tot = Math.abs(p.d - m) < 1e-9, dang = npt.daApDung === i;
             const cap = p.pairs.map(q => `(${nhanDinh(q.a)},${nhanDinh(q.b)})`).join(", ");

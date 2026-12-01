@@ -61,6 +61,7 @@ function hienThiThongTin() {
         htmlNguoiPhatThu() + giaiChiTietNPT() +
         htmlKruskal() + giaiChiTietKruskal() +
         htmlPrim() + giaiChiTietPrim() +
+        htmlSoSanhMST() +
         htmlDijkstra() + giaiChiTietDijkstra();
     // Các nút chức năng nằm hết ở khung Điều khiển bên trái; khung bên phải chỉ hiện kết quả
     $("ctlEuler").innerHTML = htmlDieuKhienEuler();

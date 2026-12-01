@@ -454,6 +454,56 @@ function banDoVeDanhSach() {
         if (cu !== "" && nodes[cu]) o.value = cu;
         else if (id === "bdDen" && n > 1) o.value = 1;
     });
+    banDoDoSuaDinh();
+}
+
+// =========================================
+// SỬA ĐỈNH: đổi tên hiển thị và / hoặc đổi sang một địa điểm khác (giữ nguyên các cạnh)
+// =========================================
+function banDoDoSuaDinh() {
+    const a = $("bdSuaDinh"), b = $("bdDiaDiemMoi");
+    if (!a || !b) return;
+    const cu = a.value, cuB = b.value;
+    a.innerHTML = ""; b.innerHTML = "";
+    for (let i = 0; i < n; i++) if (nodes[i]) {
+        const op = document.createElement("option");
+        op.value = i; op.textContent = `${nhanDinh(i)} · ${tenDiemBD(i)}`;
+        a.appendChild(op);
+    }
+    if (cu !== "" && nodes[cu]) a.value = cu;
+    else if (BD.diemChon !== null && nodes[BD.diemChon]) a.value = BD.diemChon;
+    const giu = document.createElement("option");
+    giu.value = ""; giu.textContent = "— giữ nguyên địa điểm —";
+    b.appendChild(giu);
+    DIA_DIEM.filter(d => dinhCuaDiaDiem(d.id) === -1).forEach(d => {
+        const op = document.createElement("option");
+        op.value = d.id; op.textContent = d.ten;
+        b.appendChild(op);
+    });
+    if (cuB && [...b.options].some(o => o.value === cuB)) b.value = cuB;
+}
+
+function banDoSuaDinh() {
+    const i = Number($("bdSuaDinh").value);
+    if (!coDoThi() || !nodes[i]) return banDoBao("⚠ Chưa có đỉnh nào để sửa.");
+    const tenMoi = $("bdTenMoi").value.trim(), idMoi = $("bdDiaDiemMoi").value;
+    if (!tenMoi && !idMoi) return banDoBao("⚠ Hãy nhập tên mới và / hoặc chọn địa điểm mới cho đỉnh.");
+    const cuTen = tenDiemBD(i), p = nodes[i];
+    if (idMoi) {
+        const dd = diaDiemTheoId(idMoi);
+        if (!dd) return banDoBao("⚠ Địa điểm không hợp lệ.");
+        p.id = dd.id; p.ten = dd.ten; p.mx = dd.x; p.my = dd.y;
+        if ($("bdSuaTinhLai").checked) {
+            edges.forEach(e => {
+                const a = nodes[e.x], b = nodes[e.y];
+                if ((e.x === i || e.y === i) && e.x !== e.y && a && b) e.w = banDoMet(a, b);
+            });
+        }
+    }
+    if (tenMoi) p.ten = tenMoi;
+    $("bdTenMoi").value = "";
+    banDoCapNhatDoThi();
+    banDoBao(`✏️ Đã sửa đỉnh ${nhanDinh(i)}: “${cuTen}” → “${tenDiemBD(i)}”` + (idMoi && $("bdSuaTinhLai").checked ? " (đã tính lại trọng số các cạnh của đỉnh)." : "."));
 }
 
 // Đưa điểm d vào giữa khung nhìn nếu đang nằm ngoài khung
