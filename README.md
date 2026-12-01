@@ -567,7 +567,7 @@ File: `js/loi/ban_do.js` (+ vài dòng móc vào `ve_do_thi.js`, `luu_tru.js`, `
 
 **Cách hoạt động.** Giữ nguyên cách vẽ SVG và mọi thuật toán. Ảnh bản đồ nằm dưới, SVG đồ thị nằm chồng lên. Mỗi đỉnh có thêm toạ độ trên ảnh: `nodes[i] = { x, y, mx, my, id, ten }` (`mx, my` = pixel trong ảnh gốc; `id, ten` = địa điểm). Ở chế độ bản đồ, `veDoThi()` gọi `banDoDongBo()` để đặt `x = mx·s + tx`, `y = my·s + ty` theo khung nhìn `BD.view = { s, tx, ty }`, nên kéo / zoom thì điểm bám đúng vị trí trên ảnh. Bản đồ **không xoay**, các điểm **cố định** (không kéo đỉnh).
 
-**Địa điểm = điểm.** Mỗi dòng trong `DIA_DIEM` (`dia_diem.js`) là một điểm: `{ id, ten, x, y }` với `x, y` là pixel trong ảnh gốc 1920 × 1034. Muốn thêm / sửa điểm chỉ cần sửa danh sách này. Địa điểm chưa vào đồ thị hiện là chấm trắng viền xanh bấm được; vào đồ thị rồi thì thành đỉnh mang tên địa điểm.
+**Địa điểm = điểm.** Mỗi dòng trong `DIA_DIEM` (`dia_diem.js`) là một điểm: `{ id, ten, x, y }` với `x, y` là pixel trong ảnh bản đồ ghép 3621 × 2006 (ghép từ nhiều mảnh ảnh; gốc (0,0) ở góc trên trái). Muốn thêm / sửa điểm chỉ cần sửa danh sách này. Địa điểm chưa vào đồ thị hiện là chấm trắng viền xanh bấm được; vào đồ thị rồi thì thành đỉnh mang tên địa điểm.
 
 **Tạo đồ thị theo tên điểm** (mục *🗺️ Bản đồ · tạo đồ thị theo tên điểm*)
 
@@ -576,7 +576,7 @@ File: `js/loi/ban_do.js` (+ vài dòng móc vào `ve_do_thi.js`, `luu_tru.js`, `
 3. **⌨️ Tạo nhanh bằng cách gõ tên**: mỗi dòng `Tên A - Tên B` hoặc `Tên A - Tên B - 350` (số cuối là trọng số); một dòng chỉ có một tên là điểm rời. Gõ không dấu, không hoa thường, chỉ cần đủ để nhận ra. *📄 Lấy từ đồ thị hiện tại* điền sẵn văn bản để sửa rồi tạo lại.
 4. **✋ Chỉ xem**: chỉ chọn điểm. **🗑️ Bỏ điểm đang chọn** / nút ✕ cạnh tên: bỏ một điểm (các đỉnh sau dồn lên để chỉ số liên tục). **🧹 Xóa hết**: làm trống đồ thị.
 
-**Trọng số.** Mặc định = khoảng cách đường chim bay giữa hai điểm, đơn vị **mét**, tính từ tỉ lệ thanh “100 mét” trong ảnh (125 px = 100 m, hằng `MET_MOI_PX` trong `dia_diem.js`; là số xấp xỉ). *📏 Tính lại trọng số* đặt lại mọi cạnh theo khoảng cách; có thể tự nhập trọng số khác khi nối.
+**Trọng số.** Mặc định = khoảng cách đường chim bay giữa hai điểm, đơn vị **mét**, tính từ tỉ lệ thanh “100 mét” của ảnh gốc (đã xóa khỏi ảnh) (125 px = 100 m, hằng `MET_MOI_PX` trong `dia_diem.js`; là số xấp xỉ). *📏 Tính lại trọng số* đặt lại mọi cạnh theo khoảng cách; có thể tự nhập trọng số khác khi nối.
 
 **Điều khiển bản đồ:** kéo chuột trái = di chuyển; cuộn chuột (hoặc hai ngón trên cảm ứng) = phóng to / thu nhỏ quanh con trỏ; thanh trên khung đồ thị có − / + , *🎯 Toàn bản đồ*, *📌 Vừa các điểm* và nút **🕸️ Sơ đồ phẳng** để về cách vẽ cũ (xếp vòng tròn, kéo đỉnh được; form *Tạo đồ thị* theo số đỉnh chỉ hiện ở chế độ này).
 

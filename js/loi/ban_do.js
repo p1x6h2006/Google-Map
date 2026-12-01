@@ -139,10 +139,10 @@ function banDoDongBo() {
     let chuKy = kieuNhan + "|" + n + "|";
     for (const i in nodes) {
         const p = nodes[i];
-        if (p.mx === undefined || p.my === undefined) {
-            const dd = p.id && diaDiemTheoId(p.id);
-            if (dd) { p.mx = dd.x; p.my = dd.y; }
-            else { p.mx = (p.x - v.tx) / v.s; p.my = (p.y - v.ty) / v.s; }   // đỉnh tạo bằng cách cũ: lấy theo vị trí đang hiện trên màn hình
+        const dd = p.id && diaDiemTheoId(p.id);
+        if (dd) { p.mx = dd.x; p.my = dd.y; }   // đỉnh là địa điểm: luôn lấy toạ độ theo DIA_DIEM (đỉnh lưu từ bản cũ cũng tự dời theo gốc mới)
+        else if (p.mx === undefined || p.my === undefined) {
+            p.mx = (p.x - v.tx) / v.s; p.my = (p.y - v.ty) / v.s;   // đỉnh tạo bằng cách cũ: lấy theo vị trí đang hiện trên màn hình
         }
         p.x = p.mx * v.s + v.tx;
         p.y = p.my * v.s + v.ty;
