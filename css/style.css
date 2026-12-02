@@ -273,12 +273,12 @@ svg.dang-keo, svg.dang-keo .node { cursor: grabbing; }
 .degree-category:hover, .degree-total:hover, .directed-degree-sums:hover { transform: translateX(6px); background: var(--chip-hover); border-left-color: var(--a2); }
 .degree-total, .directed-degree-sums { border-left-color: var(--a3); }
 .directed-degree-table-wrap, .adjacency-matrix-wrap {
-    overflow: auto; max-width: 100%; padding: 10px; background: var(--field); border: 1px solid var(--line); border-radius: 14px;
+    overflow: auto; max-width: 100%; padding: 6px; background: var(--field); border: 1px solid var(--line); border-radius: 14px;
 }
-.directed-degree-table, .adjacency-matrix { width: 100%; border-collapse: separate; border-spacing: 0; text-align: center; }
+.directed-degree-table, .adjacency-matrix { width: 100%; border-collapse: separate; border-spacing: 0; text-align: center; font-size: 11px; }
 .adjacency-matrix { min-width: 100%; width: auto; }
-.directed-degree-table th, .directed-degree-table td, .adjacency-matrix th, .adjacency-matrix td { padding: 8px 12px; border-bottom: 1px solid var(--line); transition: background .2s ease, color .2s ease, transform .2s ease; }
-.adjacency-matrix th, .adjacency-matrix td { min-width: 42px; }
+.directed-degree-table th, .directed-degree-table td, .adjacency-matrix th, .adjacency-matrix td { padding: 3px 5px; border-bottom: 1px solid var(--line); transition: background .2s ease, color .2s ease, transform .2s ease; }
+.adjacency-matrix th, .adjacency-matrix td { min-width: 26px; }
 .directed-degree-table thead th, .adjacency-matrix thead th, .adjacency-matrix tbody th { color: var(--a1); background: var(--chip); font-weight: 800; }
 .directed-degree-table tbody tr:nth-child(even), .adjacency-matrix tbody tr:nth-child(even) { background: var(--chip); }
 .directed-degree-table tbody tr:hover, .adjacency-matrix tbody tr:hover { background: var(--row-hover); }
@@ -292,12 +292,12 @@ svg.dang-keo, svg.dang-keo .node { cursor: grabbing; }
     color: #fff; font-weight: 800; background: #dc2626; border-radius: 8px;
     box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .18), 0 2px 8px rgba(220, 38, 38, .35);
 }
-.adjacency-matrix thead th small { display: block; margin-top: 2px; font-size: 11px; font-weight: 600; color: var(--muted); white-space: nowrap; }
+.adjacency-matrix thead th small { display: block; margin-top: 1px; font-size: 9px; font-weight: 600; color: var(--muted); white-space: nowrap; }
 .adjacency-matrix.incidence thead th:first-child, .adjacency-matrix.incidence tbody th {
     position: sticky; left: 0; z-index: 2; background: linear-gradient(var(--chip), var(--chip)) var(--graph-solid);
 }
 .adjacency-matrix td:hover, .directed-degree-table td:hover {
-    color: #fff; font-weight: 800; background: linear-gradient(135deg, var(--a1), var(--a2)); transform: scale(1.18);
+    color: #fff; font-weight: 800; background: linear-gradient(135deg, var(--a1), var(--a2)); transform: scale(1.1);
     border-radius: 8px; box-shadow: 0 6px 16px color-mix(in srgb, var(--a1) 45%, transparent); position: relative; z-index: 1;
 }
 .weight-inf { color: #ef4444; font-weight: 800; }
@@ -439,9 +439,9 @@ button:disabled { opacity: .45; pointer-events: none; }
    THUẬT TOÁN KRUSKAL (kruskal.js) - dùng lại .npt-wrap / .npt-step / .npt-total / .npt-btns
    .kr-table : bảng cạnh - trọng lượng | .kr-chon / .kr-loai / .kr-chua : cạnh được chọn / bị loại / chưa xét
    ===================================================== */
-.kr-scroll { overflow-x: auto; margin: 6px 0 10px; }
-.kr-table { border-collapse: collapse; font-size: 13px; white-space: nowrap; }
-.kr-table th, .kr-table td { padding: 6px 10px; border: 1px solid var(--line); text-align: center; }
+.kr-scroll { overflow-x: auto; margin: 4px 0 8px; }
+.kr-table { border-collapse: collapse; font-size: 11px; white-space: nowrap; }
+.kr-table th, .kr-table td { padding: 2px 6px; border: 1px solid var(--line); text-align: center; }
 .kr-table th { text-align: left; background: var(--chip); }
 .kr-table td.kr-chon { background: color-mix(in srgb, #059669 24%, transparent); font-weight: 800; }
 .kr-table td.kr-loai { background: color-mix(in srgb, #ef4444 20%, transparent); text-decoration: line-through; text-decoration-color: rgba(239, 68, 68, .55); }
