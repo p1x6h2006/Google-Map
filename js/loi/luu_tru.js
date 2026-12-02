@@ -1,5 +1,5 @@
 // =====================================================
-// PHIÊN ĐỒ THỊ + LƯU / KHÔI PHỤC / RESET (localStorage)
+// LƯU / KHÔI PHỤC / RESET ĐỒ THỊ (localStorage)
 // =====================================================
 // Mỗi PHIÊN = 1 đồ thị riêng. Bấm vào phiên nào thì đồ thị đó hiện ra.
 // Mỗi phiên lưu: loại đồ thị, số đỉnh / số cạnh, cạnh, vị trí đỉnh, phần tô màu Euler, đỉnh bắt đầu Euler,
@@ -57,7 +57,6 @@ function luuNgay(hienThongBao) {
     try {
         capNhatPhienHienTai();
         ghiKho();
-        veDanhSachPhien();
         ghiTrangThaiLuu((hienThongBao ? "✔ Đã lưu lúc " : "Tự động lưu lúc ") + tenThoiGianLuu());
     } catch (err) {
         ghiTrangThaiLuu("⚠ Không lưu được (trình duyệt chặn hoặc hết dung lượng)");
@@ -74,10 +73,9 @@ function luuTuDong() {
 // ---- Áp dụng 1 phiên lên màn hình (d = null: phiên trống) ----
 function apDungPhien(d) {
     resetEuler(); resetNguoiPhatThu(); resetKruskalHL(); eulerStart = null;   // bỏ mọi kết quả của phiên trước
-    if (typeof ddXoaKetQua === "function") ddXoaKetQua(false);                // và danh sách "Đường đi & chu trình"
     ["themX", "themY", "themW", "xoaX", "xoaY", "cuX", "cuY", "moiX", "moiY", "moiW"].forEach(id => { $(id).value = ""; });
     if (d && d.nodes && Object.keys(d.nodes).length) {
-        $("loai").value = d.loai; capNhatTenLoai();
+        $("loai").value = ["1", "2"].includes(String(d.loai)) ? d.loai : "1"; capNhatTenLoai();   // chỉ đồ thị vô hướng
         $("soDinh").value = d.soDinh; $("soCanh").value = d.soCanh;
         n = d.n; edges = d.edges; nodes = d.nodes;
         eulerStart = d.eulerStart === undefined ? null : d.eulerStart;
@@ -102,83 +100,6 @@ function apDungPhien(d) {
     if (typeof banDoSauApDung === "function") banDoSauApDung();   // bản đồ: chọn nhà, đưa điểm vào khung nhìn (ban_do.js)
 }
 
-// ---- Danh sách phiên (khung Điều khiển) ----
-function veDanhSachPhien() {
-    const kv = $("danhSachPhien");
-    if (!kv) return;
-    kv.innerHTML = "";
-    kho.phien.forEach(p => {
-        const b = document.createElement("button");
-        b.className = "phien-item" + (p.id === kho.hien ? " active" : "");
-        const d = p.id === kho.hien ? chupPhien() : p.d;
-        const ten = document.createElement("span"); ten.className = "phien-ten"; ten.textContent = p.ten;
-        const info = document.createElement("small"); info.textContent = d ? `${d.n} đỉnh · ${d.edges.length} cạnh` : "chưa có đồ thị";
-        b.append(ten, info);
-        b.addEventListener("click", () => chuyenPhien(p.id));
-        kv.appendChild(b);
-    });
-    const dang = kv.querySelector(".phien-item.active");
-    if (dang) dang.scrollIntoView({ block: "nearest" });   // phiên đang chọn luôn nằm trong vùng nhìn thấy (vd. vừa tạo phiên mới)
-}
-
-function chuyenPhien(id) {
-    if (id === kho.hien) return;
-    const p = kho.phien.find(x => x.id === id);
-    if (!p) return;
-    clearTimeout(luuHen); luuHen = null;
-    capNhatPhienHienTai();                 // lưu phiên đang xem trước khi rời (kể cả phần tô màu Euler / Kruskal)
-    kho.hien = id;
-    apDungPhien(p.d);
-    veDanhSachPhien();
-    luuNgay(false);
-}
-
-function tenPhienMacDinh() {
-    let i = kho.phien.length + 1;
-    while (kho.phien.some(p => p.ten === "Phiên " + i)) i++;
-    return "Phiên " + i;
-}
-
-// [Mục] PHIÊN MỚI: lưu phiên đang xem, tạo phiên trống và chuyển sang đó
-function phienMoi() {
-    const t = prompt("Tên phiên mới:", tenPhienMacDinh());
-    if (t === null) return;
-    clearTimeout(luuHen); luuHen = null;
-    capNhatPhienHienTai();
-    const p = { id: taoIdPhien(), ten: t.trim() || tenPhienMacDinh(), d: null };
-    kho.phien.push(p);
-    kho.hien = p.id;
-    apDungPhien(null);
-    veDanhSachPhien();
-    luuNgay(false);
-    ghiTrangThaiLuu(`Đã tạo "${p.ten}". Nhập số đỉnh, số cạnh rồi bấm Tạo đồ thị.`);
-}
-
-function doiTenPhien() {
-    const p = phienHienTai();
-    if (!p) return;
-    const t = prompt("Tên mới của phiên:", p.ten);
-    if (t === null || !t.trim()) return;
-    p.ten = t.trim();
-    luuNgay(false);
-    veDanhSachPhien();
-}
-
-function xoaPhien() {
-    const p = phienHienTai();
-    if (!p) return;
-    if (!confirm(`Xóa phiên "${p.ten}" cùng đồ thị của nó? Không thể hoàn tác.`)) return;
-    clearTimeout(luuHen); luuHen = null;
-    const i = kho.phien.indexOf(p);
-    kho.phien.splice(i, 1);
-    if (!kho.phien.length) kho.phien.push({ id: taoIdPhien(), ten: "Phiên 1", d: null });
-    const ke = kho.phien[Math.min(i, kho.phien.length - 1)];
-    kho.hien = ke.id;
-    apDungPhien(ke.d);
-    veDanhSachPhien();
-    luuNgay(false);
-}
-
 // ---- Khôi phục khi mở lại trang ----
 function docKho() {
     try {
@@ -190,7 +111,7 @@ function docKho() {
         const c = JSON.parse(localStorage.getItem(KHOA_CU));
         if (c && c.v === 1 && Array.isArray(c.edges) && c.nodes) {
             const { theme, palette, kieuNhan: kn, v, ...d } = c;
-            return { v: 2, hien: "p1", chung: { theme, palette, kieuNhan: kn }, phien: [{ id: "p1", ten: "Phiên 1", d }] };
+            return { v: 2, hien: "p1", chung: { theme, palette, kieuNhan: kn }, phien: [{ id: "p1", ten: "Mạng đường Hòa Thắng", d }] };
         }
     } catch (err) { /* bỏ qua */ }
     return null;
@@ -199,13 +120,13 @@ function docKho() {
 function khoiPhuc() {
     const k = docKho();
     if (!k) {   // lần đầu: 1 phiên trống, ở lại màn hình chọn loại
-        kho = { v: 2, hien: "p1", phien: [{ id: "p1", ten: "Phiên 1", d: null }], chung: null };
-        veDanhSachPhien();
+        kho = { v: 2, hien: "p1", phien: [{ id: "p1", ten: "Mạng đường Hòa Thắng", d: null }], chung: null };
         return false;
     }
     try {
         kho = k;
         if (!phienHienTai()) kho.hien = kho.phien[0].id;
+        kho.phien = [phienHienTai()];   // chương trình chỉ giữ MỘT đồ thị (bỏ các phiên cũ nếu có)
         $("chonLoai").style.display = "none";
         $("manHinhChinh").style.display = "flex";
 
@@ -219,10 +140,9 @@ function khoiPhuc() {
             document.documentElement.style.setProperty("--primary-dark", graphPalette.edge);
         }
         const d = phienHienTai().d;
-        if (d) { $("loai").value = d.loai; capNhatTenLoai(); }
+        if (d) { $("loai").value = ["1", "2"].includes(String(d.loai)) ? d.loai : "1"; capNhatTenLoai(); }
         apDungPhien(d);
-        veDanhSachPhien();
-        ghiTrangThaiLuu("Đã khôi phục " + kho.phien.length + " phiên đã lưu");
+        ghiTrangThaiLuu("Đã khôi phục đồ thị đã lưu");
         return true;
     } catch (err) {
         console.error("Không khôi phục được dữ liệu đã lưu:", err);
@@ -230,18 +150,17 @@ function khoiPhuc() {
     }
 }
 
-// [Mục] RESET: xóa đồ thị của PHIÊN ĐANG XEM (các phiên khác giữ nguyên), đưa màu, theme và nhãn về mặc định
+// [Mục] RESET: xóa đồ thị hiện tại, đưa màu, theme và nhãn về mặc định
 function resetDoThi() {
-    if (!confirm("Reset sẽ xóa đồ thị của phiên đang xem và đưa màu, giao diện, nhãn về mặc định. Các phiên khác giữ nguyên. Bạn chắc chắn chứ?")) return;
+    if (!confirm("Reset sẽ xóa đồ thị hiện tại và đưa màu, giao diện, nhãn về mặc định. Bạn chắc chắn chứ?")) return;
     clearTimeout(luuHen); luuHen = null;
     apDungPhien(null);
     chonGiaoDien("light");                           // về theme và 4 màu mặc định
     chonKieuNhan("so");                              // và về nhãn số
     document.documentElement.style.removeProperty("--primary");
     document.documentElement.style.removeProperty("--primary-dark");
-    veDanhSachPhien();
     luuNgay(false);
-    ghiTrangThaiLuu("Đã reset phiên đang xem");
+    ghiTrangThaiLuu("Đã reset đồ thị");
     window.scrollTo({ top: 0, behavior: "smooth" });
 }
 

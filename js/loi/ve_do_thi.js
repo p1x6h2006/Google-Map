@@ -1,49 +1,10 @@
 // =====================================================
 // VẼ ĐỒ THỊ: bố trí đỉnh, vẽ cạnh và đỉnh bằng SVG, kéo đỉnh
 // =====================================================
-// [Mục] SẮP XẾP: đặt các đỉnh đều trên một vòng tròn
-function sapXep() {
-    // Chế độ bản đồ: vị trí điểm là cố định (theo địa điểm trên ảnh) nên KHÔNG xếp vòng tròn, chỉ đưa tất cả điểm vào khung nhìn
-    if (typeof banDoDangBat === "function" && banDoDangBat()) {
-        banDoVuaKhung();
-        return;
-    }
-    const cx = svg.clientWidth / 2, cy = svg.clientHeight / 2;
-    const r = Math.min(svg.clientWidth, svg.clientHeight) * 0.35;
-    for (let i = 0; i < n; i++) {
-        const angle = 2 * Math.PI * i / n - Math.PI / 2;
-        nodes[i].x = cx + r * Math.cos(angle);
-        nodes[i].y = cy + r * Math.sin(angle);
-    }
-    veDoThi();
-}
+// Bán kính đỉnh: 12–20 (thu nhỏ bản đồ thì đỉnh nhỏ theo) để không che bản đồ
+const banKinhDinh = () => Math.round(Math.max(12, Math.min(20, 8 + 14 * BD.view.s)));
 
-// Bán kính đỉnh: 30 ở sơ đồ phẳng; khi vẽ chồng lên bản đồ thì nhỏ hơn (12–20, thu nhỏ bản đồ thì đỉnh nhỏ theo) để không che bản đồ
-const banKinhDinh = () => (typeof banDoDangBat === "function" && banDoDangBat()) ? Math.round(Math.max(12, Math.min(20, 8 + 14 * BD.view.s))) : 30;
 
-// =========================================
-// PHÓNG TO / THU NHỎ (nút nằm trên khung đồ thị: #zoomBar trong index.html)
-// =========================================
-let zoom = 1;                                   // 1 = 100%
-const ZOOM_MIN = 0.3, ZOOM_MAX = 3, ZOOM_BUOC = 1.2;
-const tamKhung = () => ({ x: svg.clientWidth / 2, y: svg.clientHeight / 2 });   // phóng to/nhỏ quanh tâm khung đồ thị
-// Đổi tọa độ chuột trong khung (px màn hình) -> tọa độ đồ thị (trước khi phóng to/nhỏ)
-function manHinhSangDoThi(sx, sy) {
-    const t = tamKhung();
-    return { x: (sx - t.x) / zoom + t.x, y: (sy - t.y) / zoom + t.y };
-}
-function datZoom(z) {
-    zoom = Math.min(ZOOM_MAX, Math.max(ZOOM_MIN, z));
-    const nhan = $("zoomPhanTram");
-    if (nhan) nhan.textContent = Math.round(zoom * 100) + "%";
-    const a = $("zoomRa"), b = $("zoomVao");
-    if (a) a.disabled = zoom <= ZOOM_MIN + 1e-9;
-    if (b) b.disabled = zoom >= ZOOM_MAX - 1e-9;
-    veDoThi();
-}
-const phongTo = () => datZoom(zoom * ZOOM_BUOC);
-const thuNho = () => datZoom(zoom / ZOOM_BUOC);
-const datLaiZoom = () => datZoom(1);
 
 // =========================================
 // VẼ ĐỒ THỊ
@@ -68,9 +29,8 @@ function veDoThi() {
     const markerHL = el("marker", { id: "arrowHL", markerWidth: 10, markerHeight: 10, refX: 9, refY: 3, orient: "auto", fill: MAU_EULER }, defs);
     el("path", { d: "M0,0 L0,6 L9,3 z", fill: MAU_EULER }, markerHL);
 
-    // Đỉnh + cạnh nằm trong nhóm <g> được phóng to/nhỏ quanh tâm khung; thông báo bên dưới vẫn vẽ ngoài nhóm nên giữ nguyên cỡ chữ
-    const tam = tamKhung();
-    gocVe = el("g", { id: "noiDungDoThi", transform: `translate(${tam.x} ${tam.y}) scale(${typeof banDoDangBat === "function" && banDoDangBat() ? 1 : zoom}) translate(${-tam.x} ${-tam.y})` });
+    // Đỉnh + cạnh nằm trong nhóm <g>; thông báo bên dưới vẫn vẽ ngoài nhóm nên giữ nguyên cỡ chữ
+    gocVe = el("g", { id: "noiDungDoThi" });
 
     if (typeof banDoVeDiemGoc === "function") banDoVeDiemGoc();   // chế độ bản đồ: các địa điểm chưa thêm vào đồ thị (chấm bấm được, ban_do.js)
 
@@ -81,10 +41,6 @@ function veDoThi() {
 
     // Thông báo bước Euler đang chạy (chu_trinh_euler.js), đặt góc trên bên trái hình
     if (eulerHL && eulerHL.msg) el("text", { x: 16, y: 26, class: "edge-label", style: "text-anchor:start;font-size:15px" }).textContent = eulerHL.msg;
-
-    // Thông báo đường đi / chu trình đang tô (duong_di.js)
-    const dd = pathDangHien();
-    if (dd && dd.msg) el("text", { x: 16, y: 26, class: "edge-label", style: "text-anchor:start;font-size:15px" }).textContent = dd.msg;
 
     // Thông báo bước Kruskal / Prim đang chạy (kruskal.js, prim.js), cùng chỗ với thông báo Euler
     if (krHL && krHL.msg) el("text", { x: 16, y: 26, class: "edge-label", style: "text-anchor:start;font-size:15px" }).textContent = krHL.msg;
@@ -121,8 +77,7 @@ function taoNhan(x, y, text, hl) {
 function veCanh(x, y, index) {
     const RV = banKinhDinh() + 4;   // đầu mũi tên cách tâm đỉnh (30 + 4 = 34 ở sơ đồ phẳng)
     const p1 = nodes[x], p2 = nodes[y], P = graphPalette;
-    const pHL = pathDangHien();                                    // đường đi / chu trình người dùng chọn ở mục "Đường đi & chu trình" (duong_di.js)
-    const buoc = eulerHL ? eulerHL.order[index] : pHL ? pHL.canh[index] : undefined;   // thứ tự đi của cạnh trong chu trình Euler hoặc đường đi đang tô (cùng màu cam)
+    const buoc = eulerHL ? eulerHL.order[index] : undefined;       // thứ tự đi của cạnh trong chu trình Euler đang tô
     const them = canhThemNPT.has(index);                           // cạnh do bài toán người phát thư thêm vào (xanh lá)
     const kBuoc = krHL ? krHL.chon[index] : undefined;              // thứ tự chọn của cạnh trong cây khung Kruskal (nếu đang tô)
     const kLoai = krHL ? krHL.loai.includes(index) : false;         // cạnh bị Kruskal loại (tạo chu trình): đỏ, nét đứt
@@ -215,9 +170,8 @@ function mauVienNPT(i) {
 function veDinh(i) {
     const p = nodes[i], g = el("g"), RD = banKinhDinh();
     el("circle", { cx: p.x, cy: p.y + 7, r: RD + 2, fill: "rgba(59, 130, 246, 0.22)", "pointer-events": "none" }, g);   // bóng đổ nhẹ, thay cho drop-shadow
-    const dd = pathDangHien(), vienCam = (eulerHL && eulerHL.cur === i) || (dd && dd.dinh.includes(i)) || (krHL && krHL.cur === i);   // đỉnh hiện tại của Euler / đỉnh nằm trên đường đi đang tô: viền cam
+    const vienCam = (eulerHL && eulerHL.cur === i) || (krHL && krHL.cur === i);   // đỉnh hiện tại của Euler / Kruskal / Prim / Dijkstra: viền cam
     const c = el("circle", { cx: p.x, cy: p.y, r: RD, class: "node", "data-i": i, fill: graphPalette.node, stroke: vienCam ? MAU_EULER : krHL && krHL.tham && krHL.tham.includes(i) ? MAU_KRUSKAL : mauVienNPT(i) || graphPalette.border, "stroke-width": vienCam ? 7 : krHL && krHL.tham && krHL.tham.includes(i) ? 6 : mauVienNPT(i) ? 7 : 3 }, g);   // đỉnh đã vào cây Prim: viền xanh ngọc
-    c.addEventListener("mousedown", e => { draggingNode = i; e.preventDefault(); });
     el("text", { x: p.x, y: p.y, class: "node-text" }, g).textContent = nhanDinh(i);
     if (krHL && krHL.nhan && krHL.nhan[i]) veNhanDijkstra(p, krHL.nhan[i], g);   // ô (d, p) của Dijkstra ngay dưới đỉnh
     if (typeof banDoVeNhan === "function") banDoVeNhan(p, i, g);                   // tên điểm + vòng chọn (ban_do.js)
@@ -230,33 +184,3 @@ function veNhanDijkstra(p, nh, g) {
     el("rect", { x, y, width: w, height: h, rx: 7, fill: mau[0], stroke: mau[2], "stroke-width": nh.c === "chot" ? 2.5 : 1.5, "pointer-events": "none" }, g);
     el("text", { x: p.x, y: y + h / 2, "text-anchor": "middle", "dominant-baseline": "central", style: `font-size:13px;font-weight:800;fill:${mau[1]};stroke:none;pointer-events:none` }, g).textContent = t;
 }
-
-// Kéo bằng chuột: kéo 1 đỉnh (bấm trúng đỉnh) hoặc kéo CẢ ĐỒ THỊ (bấm vào chỗ trống / cạnh trong khung đồ thị)
-let veCho = false;     // gom nhiều lần di chuột thành 1 lần vẽ lại mỗi khung hình
-let keoNen = null;     // đang kéo cả đồ thị: vị trí chuột lần trước { x, y } (null = không kéo)
-
-// Bấm chuột xuống nền / cạnh (đỉnh đã tự xử lý ở veDinh và đặt draggingNode trước khi sự kiện nổi lên tới đây)
-svg.addEventListener("mousedown", e => {
-    if (e.button !== 0 || draggingNode !== null) return;
-    keoNen = { x: e.clientX, y: e.clientY };
-    svg.classList.add("dang-keo");
-    e.preventDefault();
-});
-
-svg.addEventListener("mousemove", e => {
-    if (typeof banDoDangBat === "function" && banDoDangBat()) return;   // chế độ bản đồ: kéo đỉnh / kéo nền do ban_do.js (và chính bản đồ) xử lý
-    if (draggingNode !== null) {
-        const rect = svg.getBoundingClientRect();
-        const w = manHinhSangDoThi(e.clientX - rect.left, e.clientY - rect.top);   // tính lại theo mức phóng to/nhỏ
-        nodes[draggingNode].x = w.x;
-        nodes[draggingNode].y = w.y;
-    } else if (keoNen) {
-        const dx = (e.clientX - keoNen.x) / zoom, dy = (e.clientY - keoNen.y) / zoom;
-        keoNen = { x: e.clientX, y: e.clientY };
-        for (const i in nodes) { nodes[i].x += dx; nodes[i].y += dy; }
-    } else return;
-    if (veCho) return;
-    veCho = true;
-    requestAnimationFrame(() => { veCho = false; veDoThi(); });
-});
-document.addEventListener("mouseup", () => { draggingNode = null; keoNen = null; svg.classList.remove("dang-keo"); });

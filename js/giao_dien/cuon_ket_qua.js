@@ -45,8 +45,8 @@ document.addEventListener("click", e => {
     if (o) cuonKhungPhai(o.dataset.kq);
 });
 
-// 3) Tạo đồ thị / thêm / xóa / sửa cạnh / sắp xếp -> cuộn về danh sách đỉnh, cạnh để thấy ngay thay đổi
-["taoDoThi", "themCanh", "xoaCanh", "suaCanh", "sapXep"].forEach(ten => {
+// 3) Thêm / xóa / sửa cạnh -> cuộn về danh sách đỉnh, cạnh để thấy ngay thay đổi
+["themCanh", "xoaCanh", "suaCanh"].forEach(ten => {
     const goc = window[ten];
     if (typeof goc !== "function") return;
     window[ten] = function () {

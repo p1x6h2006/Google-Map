@@ -1,48 +1,6 @@
 // =====================================================
-// CẠNH: tạo đồ thị, thêm / xóa / sửa cạnh
+// CẠNH: thêm / xóa / sửa cạnh
 // =====================================================
-// [Mục] TẠO ĐỒ THỊ MỚI: đọc số đỉnh/cạnh -> hỏi từng cạnh bằng prompt -> kiểm tra -> dựng đồ thị
-function taoDoThi() {
-    const soDinh = parseInt($("soDinh").value);
-    const m = parseInt($("soCanh").value);
-    const loai = loaiHienTai(); // loại đồ thị quyết định luật kiểm tra cạnh (xem kiem_tra.js)
-
-    if (!Number.isInteger(soDinh) || soDinh < 1) return alert("Số đỉnh phải lớn hơn 0!");
-    if (!Number.isInteger(m) || m < 0) return alert("Số cạnh không hợp lệ!");
-
-    const list = [];
-    for (let i = 0; i < m; i++) {
-        while (true) {
-            const input = prompt(`Nhập cạnh ${i + 1} theo dạng x y hoặc x y w (w = trọng số, có thể bỏ trống; đỉnh từ ${nhanDinh(0)} đến ${nhanDinh(soDinh - 1)}, nhập số hoặc chữ đều được):`);
-            if (input === null) return;
-
-            const a = input.trim().split(/\s+/);
-            if (a.length !== 2 && a.length !== 3) { alert("Vui lòng nhập đúng dạng: x y hoặc x y w"); continue; }
-
-            const x = docDinh(a[0]), y = docDinh(a[1]);
-            if (!Number.isInteger(x) || !Number.isInteger(y)) { alert("x và y phải là số thứ tự đỉnh (0, 1, 2…) hoặc chữ cái (A, B, C…)!"); continue; }
-
-            const w = docTrongSo(a[2]);
-            if (Number.isNaN(w)) { alert("Trọng số w phải là một số!"); continue; }
-
-            const loi = kiemTraCanh(x, y, loai, list, soDinh);
-            if (loi) { alert(loi); continue; }
-
-            list.push(taoCanh(x, y, w));
-            break;
-        }
-    }
-
-    resetEuler();   // (cũng bỏ tô Kruskal)
-    resetNguoiPhatThu();
-    n = soDinh;
-    edges = list;
-    nodes = {};
-    for (let i = 0; i < n; i++) nodes[i] = { x: 0, y: 0 };
-    sapXep();
-    hienThiThongTin();
-}
-
 // [Mục] Vẽ lại hình + cập nhật phần thông tin (dùng sau mỗi lần thêm/xóa/sửa)
 function capNhat() {
     resetEuler();   // sửa đồ thị thì bỏ tô màu Euler cũ
@@ -58,7 +16,8 @@ function themCanh() {
     if (loi) return alert(loi);
 
     const w = docTrongSo($("themW").value);
-    if (Number.isNaN(w)) return alert("Trọng số phải là một số!");
+    const loiW = kiemTraTrongSo(w);
+    if (loiW) return alert(loiW);
 
     edges.push(taoCanh(x, y, w));
     capNhat();
@@ -83,8 +42,9 @@ function suaCanh() {
     if (index === -1) return alert("Không tìm thấy cạnh!");
 
     let w = docTrongSo($("moiW").value);
-    if (Number.isNaN(w)) return alert("Trọng số mới phải là một số!");
     if (w === undefined) w = edges[index].w; // bỏ trống = giữ trọng số cũ
+    const loiW = kiemTraTrongSo(w);
+    if (loiW) return alert(loiW);
 
     const loi = kiemTraCanh(moiX, moiY, loaiHienTai(), edges.filter((_, i) => i !== index));
 if (loi) return alert(loi);

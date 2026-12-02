@@ -10,23 +10,16 @@
 </head>
 
 <body>
-    <!-- ===== MÀN HÌNH 1: CHỌN LOẠI ĐỒ THỊ (5 nút do js/giao_dien/doi_giao_dien.js tạo vào #loaiGrid) ===== -->
-    <div id="chonLoai">
-        <div class="chon-box">
-            <h2> MÔ PHỎNG ĐỒ THỊ</h2>
-            <p class="chon-mo-ta">Hãy chọn loại đồ thị để bắt đầu</p>
-            <p class="chon-sub">Nhập dữ liệu và quan sát đồ thị trực quan ngay trên trình duyệt</p>
-            <div class="loai-grid" id="loaiGrid"></div>
-        </div>
-    </div>
+    <!-- Chương trình chỉ làm việc với MỘT loại đồ thị: đơn đồ thị vô hướng có trọng số (mạng đường giao thông) -->
+    <div id="chonLoai" style="display:none"></div>
 
     <!-- ===== MÀN HÌNH 2: MÀN HÌNH CHÍNH (hiện sau khi chọn loại) ===== -->
-    <div id="manHinhChinh">
+    <div id="manHinhChinh" style="display:flex">
         <!-- Thanh nút góc phải trên (js/giao_dien/thanh_nut.js): hiện đúng nút của chức năng đang chọn (Euler / người phát thư / Kruskal / Prim / Dijkstra) -->
         <div id="thanhNut" class="thanh-nut" hidden></div>
         <h1> MÔ PHỎNG ĐỒ THỊ</h1>
         <div class="selected-type">
-            Đang chọn: <span id="loaiDangChon">Chưa chọn</span>
+            Đồ thị: <span id="loaiDangChon">Đơn đồ thị vô hướng</span>
         </div>
         <div class="container">
             <!-- ---- CỘT TRÁI: KHUNG ĐIỀU KHIỂN ---- -->
@@ -39,44 +32,28 @@
                     <button class="danger" onclick="resetDoThi()">↺ Reset</button>
                 </div>
                 <div class="save-status" id="luuTrangThai">Đồ thị được tự động lưu</div>
-                <div class="note ap-dung" data-loai="1,2,3,4,5">📌 <b>Lưu ý:</b> dùng được cho <b>cả 5 loại</b> đồ thị (vô hướng và có hướng).<span class="ap-dung-tt"></span></div>
 
-                <!-- [Mục] Phiên đồ thị: một ô, bấm tiêu đề mới xổ ra -->
+                <!-- [Mục] Tệp dữ liệu đồ thị: một ô, bấm tiêu đề mới xổ ra -->
                 <details class="giai mst-menu">
-                    <summary>🗂️ Phiên đồ thị</summary>
+                    <summary>💾 Dữ liệu đồ thị (JSON)</summary>
                     <div class="giai-body mst-body">
-                <div class="note ap-dung" data-loai="1,2,3,4,5">📌 <b>Lưu ý:</b> dùng được cho <b>cả 5 loại</b> đồ thị (vô hướng và có hướng).<span class="ap-dung-tt"></span></div>
-                <!-- [Mục] Phiên đồ thị (luu_tru.js): mỗi phiên là 1 đồ thị riêng, bấm vào phiên nào thì đồ thị đó hiện ra -->
-                <div class="phien-list" id="danhSachPhien"></div>
-                <div class="phien-btns">
-                    <button class="success" onclick="phienMoi()">➕ Phiên mới</button>
-                    <button class="info" onclick="doiTenPhien()">✏️ Đổi tên</button>
-                    <button class="danger" onclick="xoaPhien()">🗑️ Xóa</button>
-                </div>
                 <!-- [Mục] Tệp dữ liệu đồ thị (tep_du_lieu.js): xuất / nhập file JSON -->
-                <div class="phien-btns">
+                <div class="du-lieu-btns">
                     <button class="info" onclick="xuatTepDoThi()">💾 Xuất tệp JSON</button>
                     <button class="info" onclick="$('tepNhap').click()">📂 Nhập tệp JSON</button>
                     <button class="success" onclick="napDoThiMau()">📥 Nạp đồ thị mẫu (25 đỉnh)</button>
                     <input type="file" id="tepNhap" accept=".json,application/json" style="display:none" onchange="nhapTepDoThi(this)">
                 </div>
-                <div class="note hint" id="tepTrangThai">Tệp JSON gồm danh sách đỉnh và danh sách cạnh (kèm trọng số). Nhập tệp sẽ tạo một phiên mới.</div>
+                <div class="note hint" id="tepTrangThai">Tệp JSON gồm danh sách đỉnh và danh sách cạnh (kèm trọng số). Nhập tệp hoặc nạp đồ thị mẫu sẽ thay thế đồ thị hiện tại.</div>
                     </div>
                 </details>
 
-                <!-- [Mục] Loại đồ thị: một ô, bấm tiêu đề mới xổ ra (cùng kiểu Phiên đồ thị) -->
-                <details class="giai mst-menu">
-                    <summary>🧩 Loại đồ thị</summary>
-                    <div class="giai-body mst-body">
-                        <select id="loai" onchange="hienThiThongTin()"></select>
-                    </div>
-                </details>
+                <select id="loai" style="display:none"></select>
 
                 <!-- [Mục] Bản đồ: chọn địa điểm thành đỉnh, nối cạnh theo tên (js/loi/ban_do.js, dữ liệu ở js/dung_chung/dia_diem.js) -->
                 <details class="giai mst-menu" id="bdPanel" open>
                     <summary>🗺️ Bản đồ · tạo đồ thị theo tên điểm</summary>
                     <div class="giai-body mst-body">
-                        <div class="note ap-dung" data-loai="1,2,3,4,5">📌 <b>Lưu ý:</b> dùng được cho <b>cả 5 loại</b> đồ thị. Mỗi địa điểm trên bản đồ là <b>một điểm</b>; điểm nào được thêm vào đồ thị sẽ thành một đỉnh mang tên địa điểm đó.<span class="ap-dung-tt"></span></div>
                         <div class="note tip" id="bdBuoc"></div>
 
                         <h3>Bấm bản đồ để…</h3>
@@ -128,7 +105,6 @@
                 <details class="giai mst-menu">
                     <summary>🎨 Giao diện &amp; màu sắc</summary>
                     <div class="giai-body mst-body">
-                <div class="note ap-dung" data-loai="1,2,3,4,5">📌 <b>Lưu ý:</b> dùng được cho <b>cả 5 loại</b> đồ thị (vô hướng và có hướng).<span class="ap-dung-tt"></span></div>
                 <!-- [Mục] Đổi giao diện: Light / Premium / Neon (chonGiaoDien trong doi_giao_dien.js) -->
                 <div class="theme-switch">
                     <button class="theme-btn active" id="lightThemeBtn" onclick="chonGiaoDien('light')">☀️ Light</button>
@@ -158,33 +134,20 @@
                     </div>
                 </details>
 
-                <!-- Cách tạo cũ theo số đỉnh / số cạnh: chỉ hiện ở chế độ sơ đồ phẳng (ở chế độ bản đồ, tạo đồ thị theo tên điểm ở mục bên trên) -->
-                <div class="bd-chi-phang">
-                <!-- [Mục] Tạo đồ thị mới: nhập số đỉnh, số cạnh (taoDoThi trong chinh_sua_canh.js) -->
-                <label>Số đỉnh:</label>
-                <input type="number" id="soDinh" min="1" value="5">
-                <label>Số cạnh:</label>
-                <input type="number" id="soCanh" min="0" value="5">
-                <button onclick="taoDoThi()">Tạo đồ thị</button>
-                <div class="note ap-dung" data-loai="1,2,3,4,5">📌 <b>Lưu ý:</b> dùng được cho <b>cả 5 loại</b> đồ thị (vô hướng và có hướng).<span class="ap-dung-tt"></span></div>
-                <div class="note tip">
-                    Hướng dẫn: nhập cạnh dạng x y hoặc x y w (w là trọng số), đỉnh từ 0 đến n−1 (hoặc A, B, C… tương ứng). Nhập số hay chữ đều được.
-                </div>
-                </div>
+                <input type="hidden" id="soDinh" value="5"><input type="hidden" id="soCanh" value="5">
 
                 <hr>
 
                 <!-- Mỗi chức năng là một ô <details>: bấm tiêu đề mới xổ ra -->
-                <!-- [Mục] Chỉnh sửa cạnh: Thêm (themCanh) / Xóa (xoaCanh) / Sửa (suaCanh) / Sắp xếp lại -->
+                <!-- [Mục] Chỉnh sửa cạnh: Thêm (themCanh) / Xóa (xoaCanh) / Sửa (suaCanh) -->
                 <details class="giai mst-menu" data-kq="canh">
                     <summary>✏️ Thêm / xóa / sửa cạnh</summary>
                     <div class="giai-body mst-body">
-                <div class="note ap-dung" data-loai="1,2,3,4,5">📌 <b>Lưu ý:</b> dùng được cho <b>cả 5 loại</b> đồ thị (vô hướng và có hướng).<span class="ap-dung-tt"></span></div>
                 <div class="note hint">Luật cạnh theo loại: loại 1 không có vòng khuyên và cạnh song song · loại 2 cho cạnh song song · loại 3 cho cả cạnh song song và vòng khuyên · loại 4 (có hướng) mỗi chiều x→y chỉ một cạnh · loại 5 cho cạnh song song x→y. Loại 4, 5 không có vòng khuyên.</div>
                 <h3>➕ Thêm cạnh</h3>
                 <input type="text" autocomplete="off" id="themX" placeholder="Đỉnh x">
                 <input type="text" autocomplete="off" id="themY" placeholder="Đỉnh y">
-                <input type="number" id="themW" step="any" placeholder="Trọng số w (có thể bỏ trống)">
+                <input type="number" id="themW" step="any" placeholder="Trọng số w (chiều dài đường, bắt buộc, > 0)">
                 <button class="success" onclick="themCanh()">Thêm cạnh</button>
                 <div class="note hint">Ví dụ: 0 1 (hoặc A B) để nối đỉnh 0 (A) với đỉnh 1 (B).</div>
 
@@ -203,7 +166,6 @@
                 <input type="number" id="moiW" step="any" placeholder="Trọng số mới (bỏ trống = giữ cũ)">
                 <button onclick="suaCanh()">Sửa cạnh</button>
 
-                <button class="info" onclick="sapXep()">🔄 Sắp xếp lại</button>
                     </div>
                 </details>
 
@@ -211,7 +173,6 @@
                 <details class="giai mst-menu" data-cn="euler" data-kq="euler">
                     <summary>🔄 Chu trình Euler</summary>
                     <div class="giai-body mst-body">
-                <div class="note ap-dung" data-loai="1,2,3,4,5">📌 <b>Lưu ý:</b> dùng được cho <b>cả 5 loại</b> đồ thị. Vô hướng (loại 1–3): các cạnh liên thông và mọi đỉnh bậc chẵn. Có hướng (loại 4–5): liên thông yếu và mọi đỉnh có deg⁺ = deg⁻.<span class="ap-dung-tt"></span></div>
                 <div class="note hint">Chọn đỉnh bắt đầu, tô cả chu trình hoặc chạy từng bước. Kết quả xem ở khung bên phải.</div>
                 <div id="ctlEuler" class="ctl-kq"><div class="note">Tạo đồ thị để dùng mục này.</div></div>
                     </div>
@@ -221,7 +182,6 @@
                 <details class="giai mst-menu" data-cn="npt" data-kq="npt">
                     <summary>📮 Bài toán người phát thư</summary>
                     <div class="giai-body mst-body">
-                <div class="note ap-dung" data-loai="1,2,3">📌 <b>Lưu ý:</b> chỉ dùng được cho <b>loại 1, 2, 3</b> (đồ thị vô hướng), gồm cả phần <b>Đi hành trình</b>; <b>không dùng</b> cho loại 4, 5 (có hướng).<span class="ap-dung-tt"></span></div>
                 <div class="note hint">Tìm hành trình ngắn nhất đi qua mọi cạnh rồi quay về (đồ thị vô hướng). Cạnh không có trọng số tính w = 1.</div>
                 <button class="success" onclick="giaiNguoiPhatThu()">📮 Phân tích &amp; giải bài toán</button>
                 <button class="info" onclick="moPhongNguoiPhatThu()">🎬 Mô phỏng từng bước</button>
@@ -233,14 +193,12 @@
                 <details class="giai mst-menu" data-kq="kruskal">
                     <summary>🌲 Thuật toán tìm cây khung nhỏ nhất</summary>
                     <div class="giai-body mst-body">
-                        <div class="note ap-dung" data-loai="1,2,3">📌 <b>Lưu ý:</b> chỉ dùng được (cả Kruskal và Prim) cho <b>loại 1, 2, 3</b> (đồ thị vô hướng); <b>không dùng</b> cho loại 4, 5 (có hướng).<span class="ap-dung-tt"></span></div>
                         <div class="note hint">Tìm cây khung nhỏ nhất của đồ thị vô hướng có trọng số. Cạnh không có trọng số tính w = 1. Chọn một thuật toán bên dưới.</div>
 
                         <!-- Kruskal (giaiKruskal trong kruskal.js) -->
                         <div class="mst-algo" data-cn="kruskal" data-kq="kruskal">
                             <b>🌲 Kruskal</b>
                             <div class="note">Xếp cạnh tăng dần, thêm cạnh nào không tạo chu trình.</div>
-                            <div class="note ap-dung" data-loai="1,2,3">📌 <b>Lưu ý:</b> chỉ dùng được cho <b>loại 1, 2, 3</b> (đồ thị vô hướng); <b>không dùng</b> cho loại 4, 5 (có hướng).<span class="ap-dung-tt"></span></div>
                             <button class="success" onclick="giaiKruskal()">🌲 Phân tích &amp; giải Kruskal</button>
                             <div id="ctlKruskal" class="ctl-kq"></div>
                         </div>
@@ -249,92 +207,27 @@
                         <div class="mst-algo" data-cn="prim" data-kq="prim">
                             <b>🌳 Prim</b>
                             <div class="note">Xuất phát từ một đỉnh, mỗi bước thêm cạnh nhỏ nhất nối cây với một đỉnh chưa có trong cây. Ra kết quả sẽ xóa các cạnh thừa; bấm “Hủy mô phỏng” để trả đồ thị về bình thường.</div>
-                            <div class="note ap-dung" data-loai="1,2,3">📌 <b>Lưu ý:</b> chỉ dùng được cho <b>loại 1, 2, 3</b> (đồ thị vô hướng); <b>không dùng</b> cho loại 4, 5 (có hướng).<span class="ap-dung-tt"></span></div>
                             <button class="success" onclick="giaiPrim()">🌳 Phân tích &amp; giải Prim</button>
                             <div id="ctlPrim" class="ctl-kq"></div>
                         </div>
-
-                        <!-- Ví dụ dùng chung cho cả hai thuật toán (napViDuKruskal trong kruskal.js) -->
-                        <div class="mst-algo">
-                            <b>📥 Nạp ví dụ (dùng cho cả hai)</b>
-                            <div class="save-row">
-                                <button class="info" onclick="napViDuKruskal(1)">Ví dụ (6 đỉnh)</button>
-                                <button class="info" onclick="napViDuKruskal(2)">Bài tập (9 đỉnh)</button>
-                            </div>
-                            <div class="note hint">Ví dụ 6 đỉnh: A, B, C, D, E, F được đánh số 0, 1, 2, 3, 4, 5.</div>
-                            <div class="note ap-dung">📌 <b>Lưu ý:</b> cả <b>Ví dụ (6 đỉnh)</b> và <b>Bài tập (9 đỉnh)</b> tự nạp thành <b>loại 1</b> (đơn đồ thị vô hướng, có trọng số) nên dùng được cho: <b>Kruskal, Prim</b>, người phát thư (và đi hành trình), Euler, đường đi &amp; chu trình. Nạp xong mà đổi sang loại 4, 5 (có hướng) thì Kruskal, Prim và người phát thư không còn dùng được.</div>
-                        </div>
-                    </div>
+</div>
                 </details>
 
                 <!-- [Mục] Đường đi ngắn nhất Dijkstra (dijkstra.js): chọn đỉnh nguồn (và đỉnh đích) -> bấm Bước tiếp / Tự chạy; bảng từng bước + cách giải chi tiết ở khung bên phải -->
                 <details class="giai mst-menu" data-cn="dijkstra" data-kq="dijkstra">
                     <summary>🛣️ Đường đi ngắn nhất (Dijkstra)</summary>
                     <div class="giai-body mst-body">
-                        <div class="note ap-dung" data-loai="1,2,3,4,5">📌 <b>Lưu ý:</b> dùng được cho <b>cả 5 loại</b> đồ thị. Vô hướng đi được cả hai chiều cạnh; có hướng chỉ đi đúng chiều mũi tên. Cần mọi trọng số ≥ 0 (cạnh không có trọng số tính w = 1).<span class="ap-dung-tt"></span></div>
                         <div class="note hint">Từ một đỉnh nguồn, mỗi bước chốt đỉnh chưa chốt có khoảng cách nhỏ nhất rồi cập nhật các đỉnh kề. Mỗi đỉnh hiện ô (d, p) ngay trên hình; kết quả, bảng các bước và “Cách giải chi tiết” xem ở khung bên phải.</div>
                         <div id="ctlDijkstra" class="ctl-kq"><div class="note">Tạo đồ thị để dùng mục này.</div></div>
-                        <div class="mst-algo">
-                            <b>📥 Nạp ví dụ</b>
-                            <button class="info" onclick="napViDuDijkstra()">Ví dụ trong file Word (8 đỉnh)</button>
-                            <div class="note hint">Đỉnh u₀, r, s, t, x, y, z, w được đánh số 0, 1, 2, 3, 4, 5, 6, 7 (bấm “Nhãn chữ” thì hiện A…H). Nguồn là đỉnh 0; kết quả mong đợi: y=1, r=3, z=4, t=6, x=7, s=8, w=9.</div>
-                            <div class="note ap-dung">📌 <b>Lưu ý:</b> ví dụ tự nạp thành <b>loại 1</b> (đơn đồ thị vô hướng, có trọng số). Đổi sang loại 4, 5 thì Dijkstra vẫn dùng được nhưng chỉ đi đúng chiều mũi tên.</div>
-                        </div>
-                    </div>
-                </details>
-
-                <!-- [Mục] Đường đi & chu trình (duong_di.js): chọn loại + đỉnh xuất phát / đích -> Tìm kiếm -> bấm một kết quả để tô lên đồ thị -->
-                <details class="giai mst-menu dd-menu">
-                    <summary>🛤️ Đường đi &amp; chu trình</summary>
-                    <div class="giai-body mst-body">
-                        <div class="note ap-dung" data-loai="1,2,3,4,5">📌 <b>Lưu ý:</b> dùng được cho <b>cả 5 loại</b> đồ thị. Với đồ thị có hướng, đường đi và chu trình phải đi đúng chiều mũi tên.<span class="ap-dung-tt"></span></div>
-                        <label for="ddLoai">Loại đường đi / chu trình:</label>
-                        <select id="ddLoai" onchange="ddDoiLoai()">
-                            <option value="tatca">Tất cả loại (liệt kê mọi đường, rồi xét từng loại)</option>
-                            <optgroup label="Đường đi (từ đỉnh xuất phát đến đỉnh đích)">
-                                <option value="duong:sc">Đường đi sơ cấp (không lặp đỉnh)</option>
-                                <option value="duong:don">Đường đi đơn (không lặp cạnh)</option>
-                                <option value="duong:chung">Đường đi chung (cho phép lặp)</option>
-                                <option value="duong:nncanh">Ngắn nhất theo số cạnh</option>
-                                <option value="duong:nnw">Ngắn nhất theo tổng trọng số</option>
-                            </optgroup>
-                            <optgroup label="Chu trình (xuất phát và quay về cùng một đỉnh)">
-                                <option value="ct:sc">Chu trình sơ cấp (không lặp đỉnh)</option>
-                                <option value="ct:don">Chu trình đơn (không lặp cạnh)</option>
-                                <option value="ct:chung">Chu trình chung (cho phép lặp)</option>
-                                <option value="ct:nncanh">Chu trình ngắn nhất theo số cạnh</option>
-                                <option value="ct:nnw">Chu trình ngắn nhất theo tổng trọng số</option>
-                            </optgroup>
-                        </select>
-                        <div class="dd-row">
-                            <div><label for="ddXuatPhat">Đỉnh xuất phát</label><input type="text" autocomplete="off" id="ddXuatPhat" placeholder="vd: 2" oninput="ddGoDinhDau()" onkeydown="if (event.key === 'Enter') ddTim()"></div>
-                            <div><label for="ddDich">Đỉnh đích</label><input type="text" autocomplete="off" id="ddDich" placeholder="vd: 7" onkeydown="if (event.key === 'Enter') ddTim()"></div>
-                        </div>
-                        <div class="save-row">
-                            <button class="success" onclick="ddTim()">🔍 Tìm kiếm</button>
-                            <button class="danger" onclick="ddXoaTo()">✖ Xóa tô màu</button>
-                        </div>
-                        <label for="ddLoc">Lọc đường đi nhanh</label>
-                        <input type="text" autocomplete="off" id="ddLoc" placeholder="Ví dụ: Nhập 12542 để tìm đường 1->2->5->4->2" oninput="ddLocNhanh()">
-                        <label>Kết quả (bấm để xem trên đồ thị):</label>
-                        <div class="dd-kq" id="ddKetQua"><div class="dd-rong">Chọn loại, nhập đỉnh rồi bấm “Tìm kiếm”. Với chu trình chỉ cần đỉnh xuất phát. Chọn “Tất cả loại” để xem mọi đường nối 2 đỉnh (mỗi dòng có nhãn sơ cấp / đơn / chung); để trống đỉnh đích hoặc nhập trùng đỉnh xuất phát thì ra các chu trình. Cạnh không có trọng số tính w = 1.</div></div>
-                    </div>
+</div>
                 </details>
             </div>
 
             <!-- ---- CỘT GIỮA: VÙNG ĐỒ THỊ ----
                  svg = hình vẽ đồ thị (ve_do_thi.js) | #thongTin = đỉnh/cạnh, bậc, DANH SÁCH KỀ, ma trận (thong_tin.js) -->
             <div class="graph-area">
-                <!-- Thanh phóng to / thu nhỏ nằm ngay trên khung đồ thị (zoom trong ve_do_thi.js) -->
-                <div class="zoom-bar" id="zoomBar">
-                    <button type="button" id="zoomRa" title="Thu nhỏ" onclick="thuNho()">−</button>
-                    <span id="zoomPhanTram" title="Mức phóng to hiện tại">100%</span>
-                    <button type="button" id="zoomVao" title="Phóng to" onclick="phongTo()">+</button>
-                    <button type="button" class="zoom-dat-lai" title="Về 100%" onclick="datLaiZoom()">⟲ 100%</button>
-                </div>
                 <!-- Thanh công cụ bản đồ (js/loi/ban_do.js): bản đồ cố định, chỉ kéo + phóng to / thu nhỏ -->
                 <div class="zoom-bar bd-bar" id="banDoBar">
-                    <button type="button" id="bdBat" title="Chuyển giữa bản đồ và sơ đồ phẳng" onclick="banDoDoiChe()">🕸️ Sơ đồ phẳng</button>
                     <button type="button" class="bd-chi-ban-do" id="bdZoomRa" title="Thu nhỏ" onclick="banDoZoomNut(1 / 1.3)">−</button>
                     <span class="bd-chi-ban-do" id="bdZoomPhanTram" title="Mức phóng to hiện tại">100%</span>
                     <button type="button" class="bd-chi-ban-do" id="bdZoomVao" title="Phóng to" onclick="banDoZoomNut(1.3)">+</button>
@@ -346,7 +239,7 @@
                     <div id="banDo"></div>
                     <svg id="svg"></svg>
                 </div>
-                <div class="note foot">Có thể kéo trực tiếp các đỉnh trên màn hình.</div>
+                <div class="note foot">Kéo chuột để di chuyển bản đồ, cuộn chuột để phóng to / thu nhỏ.</div>
             </div>
 
             <!-- ---- CỘT PHẢI: KHUNG THÔNG TIN (cuộn độc lập) ----
@@ -359,7 +252,7 @@
         </div>
     </div>
 
-    <!-- ===== NẠP SCRIPT (KHÔNG ĐỔI THỨ TỰ): cau_hinh -> dia_diem -> trang_thai -> kiem_tra -> doi_giao_dien -> chinh_sua_canh -> ve_do_thi -> dieu_khien_buoc -> ma_tran -> danh_sach_ke -> thanh_phan_lien_thong -> chu_trinh_euler -> nguoi_phat_thu -> kruskal -> prim -> dijkstra -> duong_di -> cach_giai -> thanh_nut -> luu_y_loai -> thong_tin -> luu_tru -> chinh ===== -->
+    <!-- ===== NẠP SCRIPT (KHÔNG ĐỔI THỨ TỰ): cau_hinh -> dia_diem -> trang_thai -> kiem_tra -> doi_giao_dien -> chinh_sua_canh -> ve_do_thi -> dieu_khien_buoc -> ma_tran -> thanh_phan_lien_thong -> chu_trinh_euler -> nguoi_phat_thu -> kruskal -> prim -> dijkstra -> cach_giai -> thanh_nut -> thong_tin -> luu_tru -> chinh ===== -->
     <script src="js/dung_chung/cau_hinh.js"></script>
     <script src="js/dung_chung/dia_diem.js"></script>   <!-- ảnh bản đồ + danh sách địa điểm (mỗi địa điểm = 1 điểm) -->
     <script src="js/dung_chung/do_thi_mau.js"></script>   <!-- đồ thị mẫu 25 đỉnh (khớp data/do-thi-mau.json) -->
@@ -370,7 +263,6 @@
     <script src="js/loi/ve_do_thi.js"></script>
     <script src="js/loi/dieu_khien_buoc.js"></script>
     <script src="js/chuc_nang/bieu_dien/ma_tran.js"></script>
-    <script src="js/chuc_nang/bieu_dien/danh_sach_ke.js"></script>
     <script src="js/chuc_nang/bieu_dien/thanh_phan_lien_thong.js"></script>
     <script src="js/chuc_nang/chu_trinh_euler.js"></script>
     <script src="js/chuc_nang/nguoi_phat_thu.js"></script>
@@ -378,10 +270,8 @@
     <script src="js/chuc_nang/prim.js"></script>
     <script src="js/chuc_nang/so_sanh_mst.js"></script>   <!-- so sánh Prim và Kruskal -->
     <script src="js/chuc_nang/dijkstra.js"></script>
-    <script src="js/chuc_nang/duong_di.js"></script>
     <script src="js/chuc_nang/cach_giai.js"></script>
     <script src="js/giao_dien/thanh_nut.js"></script>
-    <script src="js/giao_dien/luu_y_loai.js"></script>
     <script src="js/giao_dien/cuon_ket_qua.js"></script>
     <script src="js/giao_dien/mo_rong_khung_phai.js"></script>   <!-- mũi tên xổ ngang khung thông tin bên phải -->
     <script src="js/chuc_nang/bieu_dien/thong_tin.js"></script>

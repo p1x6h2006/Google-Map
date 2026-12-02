@@ -17,7 +17,7 @@ const TN_TIEU_DE = { euler: "🔄 Chu trình Euler", npt: "📮 Người phát t
 // TRẢ LẠI ĐỒ THỊ GỐC (dùng chung cho mọi chức năng có mô phỏng): dừng chạy, bỏ mọi tô màu (Euler / hành trình / Kruskal / Prim / đường đi),
 // hiện lại các cạnh Kruskal / Prim đã ẩn, và bỏ các cạnh lặp (*) do người phát thư / Euler thêm vào -> đồ thị đúng như lúc người dùng nhập.
 function traLaiGocChung() {
-    resetEuler();   // dừng chạy (dkHuy) + bỏ tô màu + krHL = null (hiện lại cạnh bị ẩn) + pathHL = null
+    resetEuler();   // dừng chạy (dkHuy) + bỏ tô màu + krHL = null (hiện lại cạnh bị ẩn)
     if (npt && npt.daApDung !== null) traLaiDoThiGoc(true);   // bỏ cạnh lặp, về loại đồ thị ban đầu, vẽ lại + dựng lại bảng
     else { nptThongBao = ""; veDoThi(); hienThiThongTin(); }
     cuonDenDoThi();

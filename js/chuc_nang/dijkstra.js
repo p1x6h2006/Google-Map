@@ -256,6 +256,21 @@ function htmlBangCayDijkstra(kq) {
         "</tbody></table></div>";
 }
 
+// ---- Khung kết quả cho đỉnh đích đã chọn: Từ A (tên) → B (tên): độ dài | lộ trình (tên); không có đường đi thì báo rõ ----
+function htmlTomTatDijkstra(kq) {
+    const dich = dichDijkstraHopLe(), s = kq.start;
+    if (dich === null) return '<div class="npt-step"><i>Chọn “Đỉnh đích” ở khung Điều khiển bên trái để xem lộ trình và tổng chiều dài tới đỉnh đó.</i></div>';
+    if (dich === s) return khungTomTat(`Đỉnh đích <b>${dinhCoTen(dich)}</b> trùng đỉnh nguồn: đường đi rỗng, độ dài = <b>0</b>`);
+    if (kq.d[dich] === Infinity) return `<div class="euler-no">✖ Không tồn tại đường đi từ ${dinhCoTen(s)} đến ${dinhCoTen(dich)}.</div>`;
+    const duong = kq.duong(dich), ten = v => tenDiaDiem(v) || nhanDinh(v);
+    let h = khungTomTat(`Từ <b>${dinhCoTen(s)}</b> → <b>${dinhCoTen(dich)}</b>: <b>${fmtDoDai(kq.d[dich])}</b> | ${duong.length - 1} cạnh`);
+    h += '<div class="tt-chang">' + duong.slice(1).map((v, i) => {
+        const u = duong[i], e = edges[kq.cp[v]];
+        return `<div class="tt-dong"><span class="tt-stt">${i + 1}</span><span class="tt-ten">${ten(u)} – ${ten(v)}</span><span class="tt-ct">(${nhanDinh(u)},${nhanDinh(v)}) · ${fmtDoDai(trongSoCanh(e))}</span></div>`;
+    }).join("") + "</div>";
+    return h + `<div class="tt-khung tt-lotrinh">Lộ trình: ${duongCoTen(duong)}</div>`;
+}
+
 // ---- Vẽ phần kết quả vào khung thông tin ----
 function htmlDijkstra() {
     let text = '<h3 class="adjacency-matrix-heading">Thuật toán Dijkstra (đường đi ngắn nhất)</h3>';
@@ -266,6 +281,7 @@ function htmlDijkstra() {
     const ds = kq.thuTu.filter(v => v !== s);
     text += '<div class="npt-wrap" id="djKetQua">';
     text += `<div class="euler-start">Đỉnh nguồn: <b>${ten(s)}</b> <small>(đổi ở khung Điều khiển bên trái)</small></div>`;
+    text += htmlTomTatDijkstra(kq);
     text += '<div class="npt-step"><b>1. Bảng các bước.</b> Mỗi ô là (d, p): d = độ dài ngắn nhất tìm được đến lúc này, p = đỉnh đứng ngay trước nó. Ô vàng có dấu * là đỉnh được chốt ở bước đó, ô xám “-” là đỉnh đã chốt từ trước.</div>';
     text += htmlBangBuocDijkstra(kq);
     text += '<div class="npt-step"><b>2. Kết quả</b> <small>(bấm vào một dòng để tô đường đi đó lên đồ thị)</small></div>';
@@ -275,28 +291,4 @@ function htmlDijkstra() {
     if (kq.khongToi.length && ds.length) text += `<div class="euler-no">✖ Không có đường đi từ ${ten(s)} tới: ${kq.khongToi.map(ten).join(", ")} (ghi ∞).</div>`;
     if (edges.some(e => e.w === undefined)) text += ghiChu("Cạnh nhập không có trọng số được tính w = 1.");
     return text + "</div>";
-}
-
-// ---- Nạp đồ thị mẫu lấy từ file Word “Dijkstra_giai_thich.docx” (u₀, r, s, t, x, y, z, w -> 0..7) ----
-const VI_DU_DIJKSTRA = {
-    n: 8,
-    e: [[0, 1, 4], [0, 5, 1], [1, 5, 2], [1, 2, 7], [1, 3, 3], [2, 3, 3], [2, 4, 1], [3, 4, 1], [3, 6, 4], [4, 7, 3], [5, 6, 3], [6, 7, 5]],
-    pos: [[0, 0.51], [0.24, 0.08], [0.67, 0], [0.48, 0.57], [0.86, 0.3], [0.19, 0.96], [0.63, 1], [1, 0.92]]
-};
-
-function napViDuDijkstra() {
-    if (edges.length && !confirm("Nạp ví dụ sẽ thay thế đồ thị hiện tại. Tiếp tục?")) return;
-    resetEuler(); resetNguoiPhatThu();
-    $("loai").value = 1; capNhatTenLoai();   // đơn đồ thị vô hướng, có trọng số
-    n = VI_DU_DIJKSTRA.n;
-    edges = VI_DU_DIJKSTRA.e.map(([x, y, w]) => taoCanh(x, y, w));
-    nodes = {};
-    for (let i = 0; i < n; i++) nodes[i] = { x: 0, y: 0 };
-    dijkstraStart = 0; dijkstraDich = null;
-    $("soDinh").value = n; $("soCanh").value = edges.length;
-    sapXep();
-    const W = svg.clientWidth, H = svg.clientHeight;
-    VI_DU_DIJKSTRA.pos.forEach(([px, py], i) => { nodes[i].x = 60 + px * (W - 120); nodes[i].y = 60 + py * (H - 120); });
-    veDoThi();
-    hienThiThongTin();
 }

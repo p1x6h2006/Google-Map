@@ -230,7 +230,6 @@ function htmlEuler() {
     if (!r.ok) {
         text += '<div class="euler-no">✖ Không có chu trình Euler</div>';
         text += r.lyDo.map(s => `<div class="euler-reason">${s}</div>`).join("");
-        if (r.coDuongDi) text += `<div class="euler-path">Nhưng có <b>đường đi Euler</b> ${r.coDuongDi}.</div>`;
         if (r.postmanLoi) text += `<div class="euler-reason">Không tính được hành trình ngắn nhất: ${r.postmanLoi}</div>`;
         text += "</div>";
         text += ghiChu(huong

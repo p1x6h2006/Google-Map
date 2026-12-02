@@ -22,8 +22,6 @@ const NHAN_LOAI_KRUSKAL = "Thuật toán Kruskal chỉ hỗ trợ đồ thị v�
 function resetKruskalHL() {
     dkHuy();   // dừng tự chạy (dieu_khien_buoc.js)
     krHL = null;
-    pathHL = null;   // bỏ luôn phần tô đường đi / chu trình (duong_di.js): các kiểu tô không hiện cùng lúc
-    if (typeof ddCapNhatChon === "function") ddCapNhatChon();
 }
 
 function cuonDenKetQuaKruskal() {
@@ -132,40 +130,6 @@ function boKruskal() {
     const t = $("krStatus");
     if (t) t.textContent = "";
     cuonDenDoThi();
-}
-
-// ---- Nạp đồ thị mẫu lấy từ file Word (đỉnh a,b,c,… được đánh số 0,1,2,…) ----
-const VI_DU_KRUSKAL = {
-    1: {   // Ví dụ: 6 đỉnh a..f -> 0..5, cây khung nặng 33
-        n: 6, tenDinh: "A=0, B=1, C=2, D=3, E=4, F=5",
-        e: [[3, 4, 1], [0, 5, 3], [1, 5, 4], [2, 3, 5], [2, 4, 7], [0, 1, 12], [5, 4, 20], [1, 2, 24]],
-        pos: null   // bố trí đều trên vòng tròn
-    },
-    2: {   // Bài tập: 9 đỉnh, cây khung nặng 37
-        n: 9, tenDinh: "9 đỉnh 0..8",
-        e: [[6, 7, 1], [2, 8, 2], [5, 6, 2], [0, 1, 4], [2, 5, 4], [6, 8, 6], [2, 3, 7], [7, 8, 7], [0, 7, 8], [1, 2, 8], [3, 4, 9], [4, 5, 10], [1, 7, 11], [3, 5, 14]],
-        pos: [[0.08, 0.5], [0.28, 0.15], [0.5, 0.15], [0.72, 0.15], [0.92, 0.5], [0.72, 0.85], [0.5, 0.85], [0.28, 0.85], [0.5, 0.5]]
-    }
-};
-
-function napViDuKruskal(k) {
-    const vd = VI_DU_KRUSKAL[k];
-    if (!vd) return;
-    if (edges.length && !confirm("Nạp ví dụ sẽ thay thế đồ thị hiện tại. Tiếp tục?")) return;
-    resetEuler(); resetNguoiPhatThu();
-    $("loai").value = 1; capNhatTenLoai();   // đơn đồ thị vô hướng
-    n = vd.n;
-    edges = vd.e.map(([x, y, w]) => taoCanh(x, y, w));
-    nodes = {};
-    for (let i = 0; i < n; i++) nodes[i] = { x: 0, y: 0 };
-    $("soDinh").value = n; $("soCanh").value = edges.length;
-    sapXep();   // bố trí tròn (cũng vẽ lại)
-    if (vd.pos) {
-        const W = svg.clientWidth, H = svg.clientHeight;
-        vd.pos.forEach(([px, py], i) => { nodes[i].x = 60 + px * (W - 120); nodes[i].y = 60 + py * (H - 120); });
-        veDoThi();
-    }
-    hienThiThongTin();
 }
 
 // Nút điều khiển Kruskal: đặt ở khung Điều khiển bên trái (#ctlKruskal)

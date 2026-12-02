@@ -26,3 +26,11 @@ function kiemTraCanh(x, y, loai, list = edges, N = n) {
 // Đọc trọng số: để trống -> undefined, không phải số -> NaN
 const docTrongSo = s => (s === undefined || String(s).trim() === "") ? undefined : Number(s);
 const taoCanh = (x, y, w) => w === undefined ? { x, y } : { x, y, w };
+
+// Trọng số = chiều dài tuyến đường: BẮT BUỘC phải có và là số dương (đơn vị: mét). Trả về chuỗi lỗi hoặc null.
+function kiemTraTrongSo(w) {
+    if (w === undefined) return "Cạnh phải có trọng số (chiều dài tuyến đường, mét)!";
+    if (!Number.isFinite(w)) return "Trọng số phải là một số!";
+    if (w <= 0) return "Trọng số (chiều dài đường) phải lớn hơn 0!";
+    return null;
+}

@@ -5,3 +5,4 @@
 // (tránh ghi đè dữ liệu cũ bằng trạng thái rỗng).
 khoiPhuc();
 sanSangLuu = true;
+capNhatTenLoai();   // nhãn “Đồ thị: Đơn đồ thị vô hướng”

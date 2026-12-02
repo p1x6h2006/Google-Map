@@ -24,8 +24,8 @@ function xuatTepDoThi() {
         if (d.mx !== undefined) { o.mx = Math.round(d.mx); o.my = Math.round(d.my); }
         return o;
     });
-    const canh = edges.map(e => e.w === undefined ? { x: e.x, y: e.y } : { x: e.x, y: e.y, w: e.w });
-    const du = { dinhDang: DINH_DANG_TEP, phienBan: 1, ten: p ? p.ten : "Đồ thị", loai: $("loai").value, donVi: "mét (khoảng cách đường chim bay nếu không nhập tay)", soDinh: dinh.length, soCanh: canh.length, dinh, canh };
+    const canh = edges.filter((_, i) => !canhThemNPT.has(i)).map(e => e.w === undefined ? { x: e.x, y: e.y } : { x: e.x, y: e.y, w: e.w });
+    const du = { dinhDang: DINH_DANG_TEP, phienBan: 1, ten: p ? p.ten : "Đồ thị", loai: "1", donVi: "mét (khoảng cách đường chim bay nếu không nhập tay)", soDinh: dinh.length, soCanh: canh.length, dinh, canh };
     const blob = new Blob([JSON.stringify(du, null, 2)], { type: "application/json" });
     const a = document.createElement("a");
     a.href = URL.createObjectURL(blob);
@@ -40,8 +40,8 @@ function tepKiemTra(du) {
     if (!du || du.dinhDang !== DINH_DANG_TEP) return { loi: "Không phải tệp dữ liệu đồ thị của chương trình (thiếu dinhDang = \"" + DINH_DANG_TEP + "\")." };
     if (!Array.isArray(du.dinh) || !du.dinh.length) return { loi: "Tệp không có danh sách đỉnh (dinh)." };
     if (!Array.isArray(du.canh)) return { loi: "Tệp không có danh sách cạnh (canh)." };
-    const loai = String(du.loai || "1");
-    if (!["1", "2", "3", "4", "5"].includes(loai)) return { loi: "Loại đồ thị (loai) phải từ 1 đến 5." };
+    const loai = "1";   // chương trình chỉ dùng đơn đồ thị vô hướng có trọng số
+    if (du.loai !== undefined && String(du.loai) !== "1") return { loi: "Chương trình chỉ nhận đơn đồ thị vô hướng (loai = 1)." };
     const N = du.dinh.length, nut = {}, ids = new Set();
     for (let i = 0; i < N; i++) {
         const t = du.dinh[i];
@@ -59,7 +59,8 @@ function tepKiemTra(du) {
         const e = du.canh[k];
         if (!Number.isInteger(e.x) || !Number.isInteger(e.y)) return { loi: `Cạnh thứ ${k + 1}: x, y phải là số nguyên (chỉ số đỉnh).` };
         const w = e.w === undefined ? undefined : Number(e.w);
-        if (w !== undefined && (!Number.isFinite(w) || w < 0)) return { loi: `Cạnh thứ ${k + 1} (${e.x}-${e.y}): trọng số phải là số không âm.` };
+        const loiW = kiemTraTrongSo(w);
+        if (loiW) return { loi: `Cạnh thứ ${k + 1} (${e.x}-${e.y}): ${loiW}` };
         const loi = kiemTraCanh(e.x, e.y, Number(loai), canh, N);
         if (loi) return { loi: `Cạnh thứ ${k + 1} (${e.x}-${e.y}): ${loi}` };
         canh.push(taoCanh(e.x, e.y, w));
@@ -67,25 +68,21 @@ function tepKiemTra(du) {
     return { d: { loai, soDinh: String(N), soCanh: String(canh.length), n: N, edges: canh, nodes: nut, eulerHL: null, eulerStart: null, krHL: null, npt: null, canhThemNPT: [], nptThongBao: "" }, ten: du.ten || "Đồ thị nhập từ file" };
 }
 
-// ---- Thêm một phiên mới chứa đồ thị (dùng chung cho nhập tệp và nạp đồ thị mẫu) ----
+// ---- Nạp đồ thị (từ tệp hoặc đồ thị mẫu) thay cho đồ thị hiện tại ----
 function taoPhienTuDuLieu(du, nguon) {
     const r = tepKiemTra(du);
     if (r.loi) return tepBao("⚠ " + r.loi);
+    if (coDoThi() && !confirm("Nạp dữ liệu sẽ thay thế đồ thị hiện tại. Tiếp tục?")) return;
     clearTimeout(luuHen); luuHen = null;
-    capNhatPhienHienTai();
-    let ten = r.ten, i = 2;
-    while (kho.phien.some(p => p.ten === ten)) ten = r.ten + " (" + i++ + ")";
-    const p = { id: taoIdPhien(), ten, d: r.d };
-    kho.phien.push(p);
-    kho.hien = p.id;
+    const p = phienHienTai();
+    p.ten = r.ten; p.d = r.d;
     apDungPhien(p.d);
-    veDanhSachPhien();
     luuNgay(false);
-    tepBao(`✔ Đã ${nguon} "${ten}": ${r.d.n} đỉnh, ${r.d.edges.length} cạnh (phiên mới).`);
+    tepBao(`✔ Đã ${nguon} "${r.ten}": ${r.d.n} đỉnh, ${r.d.edges.length} cạnh.`);
 }
 function napDoThiMau() { taoPhienTuDuLieu(DO_THI_MAU, "nạp đồ thị mẫu"); }
 
-// ---- Nhập: đọc file .json, tạo phiên mới chứa đồ thị đó ----
+// ---- Nhập: đọc file .json, thay thế đồ thị hiện tại ----
 function nhapTepDoThi(input) {
     const f = input.files && input.files[0];
     input.value = "";

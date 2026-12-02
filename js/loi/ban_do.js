@@ -15,7 +15,7 @@
 const KHOA_BAN_DO = "moPhongDoThi.banDoAnh";
 
 const BD = {
-    bat: true,          // true = vẽ chồng lên bản đồ ảnh | false = sơ đồ phẳng (đỉnh xếp vòng tròn, kéo được)
+    bat: true,          // luôn vẽ chồng lên bản đồ ảnh
     cheDo: "chon",      // "chon" = bấm địa điểm để thêm vào đồ thị | "noi" = bấm 2 điểm để nối cạnh | "xem" = chỉ xem / chọn
     tuNoi: true,        // điểm mới thêm tự nối với điểm đang chọn
     diemChon: null,     // đỉnh đang chọn (điểm nối tiếp)
@@ -38,14 +38,13 @@ const tenDiemBD = i => (nodes[i] && nodes[i].ten) || nhanDinh(i);
     try {
         const c = JSON.parse(localStorage.getItem(KHOA_BAN_DO));
         if (c) {
-            if (typeof c.bat === "boolean") BD.bat = c.bat;
             if (typeof c.tuNoi === "boolean") BD.tuNoi = c.tuNoi;
             if (["chon", "noi", "xem"].includes(c.cheDo)) BD.cheDo = c.cheDo;
         }
     } catch (err) { /* bỏ qua */ }
 })();
 function banDoLuuCaiDat() {
-    try { localStorage.setItem(KHOA_BAN_DO, JSON.stringify({ bat: BD.bat, tuNoi: BD.tuNoi, cheDo: BD.cheDo })); } catch (err) { /* bỏ qua */ }
+    try { localStorage.setItem(KHOA_BAN_DO, JSON.stringify({ tuNoi: BD.tuNoi, cheDo: BD.cheDo })); } catch (err) { /* bỏ qua */ }
 }
 
 // Thông báo ngắn trong khung bản đồ (cột trái)
@@ -155,9 +154,7 @@ function banDoDongBo() {
 function banDoCapNhatBuoc() {
     const t = $("bdBuoc");
     if (!t) return;
-    const s = !BD.bat
-        ? "🕸️ Đang ở sơ đồ phẳng. Bấm “🗺️ Bản đồ” trên khung đồ thị để quay lại bản đồ."
-        : !coDoThi()
+    const s = !coDoThi()
             ? "📍 Bước 1: bấm một địa điểm trên bản đồ (hoặc bấm tên trong danh sách bên dưới) để đưa nó vào đồ thị."
             : `📍 Đã có ${n} điểm. ` + ({
                 chon: "Bấm thêm địa điểm để mở rộng đồ thị (điểm mới tự nối với điểm đang chọn nếu bật ô bên dưới).",
@@ -253,26 +250,12 @@ function banDoApDungChe() {
     banDoKhoiTao();
     $("banDo").style.display = bat ? "block" : "none";
     svg.classList.toggle("map-mode", bat);
-    $("zoomBar").style.display = bat ? "none" : "";
-    document.querySelectorAll(".bd-chi-ban-do").forEach(e => { e.style.display = bat ? "" : "none"; });
-    document.querySelectorAll(".bd-chi-phang").forEach(e => { e.style.display = bat ? "none" : ""; });
-    $("bdBat").textContent = bat ? "🕸️ Sơ đồ phẳng" : "🗺️ Bản đồ";
     $("bdTuNoi").checked = BD.tuNoi;
     banDoDatCheDoNut();
-    const foot = document.querySelector(".graph-area .foot");
-    if (foot) foot.textContent = bat
-        ? "Kéo chuột: di chuyển bản đồ · Cuộn chuột (hoặc hai ngón): phóng to / thu nhỏ · Bản đồ cố định, không xoay · Bấm chấm trắng để thêm địa điểm vào đồ thị."
-        : "Có thể kéo trực tiếp các đỉnh trên màn hình.";
     if (bat && khungBD().clientWidth) { if (!BD.daFit) { BD.daFit = true; banDoToanBan(); } else banDoApDungView(); }
     banDoCapNhatBuoc();
     veDoThi();
     banDoVeDanhSach();
-}
-
-function banDoDoiChe() {
-    BD.bat = !BD.bat;
-    banDoLuuCaiDat();
-    banDoApDungChe();
 }
 
 function banDoDatCheDo(c) {
@@ -375,7 +358,7 @@ function banDoNoiTuO() {
     const a = parseInt($("bdTu").value), b = parseInt($("bdDen").value);
     if (!Number.isInteger(a) || !Number.isInteger(b)) return banDoBao("⚠ Hãy thêm ít nhất một địa điểm vào đồ thị, rồi chọn hai tên.");
     const w = docTrongSo($("bdTrongSo").value);
-    if (Number.isNaN(w)) return banDoBao("⚠ Trọng số phải là một số.");
+    if (w !== undefined) { const loiW = kiemTraTrongSo(w); if (loiW) return banDoBao("⚠ " + loiW); }   // bỏ trống = khoảng cách đường chim bay
     if (banDoNoi(a, b, w)) $("bdTrongSo").value = "";
 }
 
