@@ -70,6 +70,7 @@ Dothi/
     │   ├── thanh_nut.js          # Thanh nút góc phải trên theo chức năng đang chọn
     │   ├── luu_y_loai.js         # Dòng “📌 Lưu ý”: chức năng / bài tập nào dùng được cho loại đồ thị nào
     │   ├── cuon_ket_qua.js       # Bấm chức năng ở khung trái -> khung phải tự cuộn tới kết quả (thuộc tính data-kq trong index.html)
+    │   └── hieu_ung_phi_kiem.js  # Hiệu ứng nền phi kiếm bay (canvas)
     ├── loi/                # LÕI: dựng đồ thị, vẽ, lưu
     │   ├── chinh_sua_canh.js     # Tạo đồ thị, thêm / xóa / sửa cạnh
     │   ├── ve_do_thi.js          # Vẽ đồ thị bằng SVG, kéo đỉnh
@@ -403,7 +404,14 @@ Chu trình: chỉ cần nhập đỉnh xuất phát (đỉnh đích tự bằng 
 
 ## ⚡ Tối ưu hiệu năng
 
-Đã **bỏ hẳn hiệu ứng kiếm bay** (xóa `hieu_ung_phi_kiem.js` và canvas `#swordBg`). Ô “⚡ Chế độ mượt” còn lại chỉ tắt kính mờ và animation CSS.
+Giữ nguyên hiệu ứng **kiếm bay**.
+
+**Kiếm** (`js/giao_dien/hieu_ung_phi_kiem.js`, canvas `#swordBg` trong `index.html`)
+
+- Quầng sáng của kiếm vẽ sẵn 1 lần vào canvas phụ (hết `shadowBlur` mỗi khung hình).
+- `COUNT = 8` kiếm ở màn hình chọn loại, `HCOUNT = 4` kiếm ở màn hình chính (muốn dày hơn thì tăng 2 hằng số này, bản gốc là 12 và 6).
+- `TRAIL = 12` (gốc 16), bỏ đoạn đuôi quá mờ; độ phân giải canvas tối đa 1.5x.
+- Dải bay ngang lưu sẵn, không đo layout mỗi khung hình.
 
 **CSS**
 

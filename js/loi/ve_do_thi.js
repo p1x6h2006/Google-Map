@@ -108,10 +108,7 @@ function nhanCanh(index) {
     return w !== undefined ? `(${nhanDinh(x)},${nhanDinh(y)})${sao} · ${w}` : `(${nhanDinh(x)},${nhanDinh(y)})${sao}`;
 }
 
-let hienNhanCanh = true;   // tắt = không vẽ nhãn "(x,y) · w" trên cạnh (nhẹ hơn nhiều khi đồ thị lớn); nhãn bước Euler vẫn hiện
-function datHienNhanCanh(b) { hienNhanCanh = !!b; if (typeof veDoThi === "function" && coDoThi()) veDoThi(); }
 function taoNhan(x, y, text, hl) {
-    if (!hienNhanCanh && !hl) return;
     el("text", { x, y, class: hl ? "edge-label euler-label" : "edge-label" }).textContent = text;
 }
 

@@ -80,14 +80,7 @@ function phanHoachCapToiUu(le, D) {
 }
 
 // ---- Giải bài toán: tính mọi thứ rồi lưu vào npt ----
-// Bộ nhớ đệm: cùng một đồ thị (cạnh + loại) thì dùng lại kết quả, vì hàm này bị gọi nhiều lần mỗi lần vẽ lại khung thông tin
-let nptDem = { khoa: null, kq: null };
 function tinhNguoiPhatThu() {
-    const khoa = loaiHienTai() + "|" + n + "|" + JSON.stringify(edges);
-    if (nptDem.khoa !== khoa) nptDem = { khoa, kq: tinhNguoiPhatThuThat() };
-    return { ...nptDem.kq, daApDung: null };   // bản sao nông: npt.daApDung có thể bị đổi sau đó nên không dùng chung đối tượng
-}
-function tinhNguoiPhatThuThat() {
     const kq = { goc: edges.map(e => ({ ...e })), loaiGoc: loaiHienTai(), daApDung: null, loi: null };
     if (!edges.length) { kq.loi = "Đồ thị chưa có cạnh nào."; return kq; }
     if (edges.some(e => e.w !== undefined && e.w < 0)) { kq.loi = "Có trọng số âm. Bài toán này chỉ giải được khi mọi trọng số ≥ 0."; return kq; }
