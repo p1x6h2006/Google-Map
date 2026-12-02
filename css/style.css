@@ -527,7 +527,7 @@ button:disabled { opacity: .45; pointer-events: none; }
 .khung-ve { position: relative; flex: 1 1 auto; min-height: 320px; overflow: hidden; touch-action: none; }
 .khung-ve #banDo { position: absolute; inset: 0; display: none; overflow: hidden; background: #f5f1e6; cursor: grab; }
 .khung-ve.dang-keo #banDo { cursor: grabbing; }
-#banDoAnh { position: absolute; left: 0; top: 0; max-width: none; transform-origin: 0 0; user-select: none; -webkit-user-drag: none; will-change: transform; }
+#banDoAnh { opacity: var(--nen-ban-do, 1); position: absolute; left: 0; top: 0; max-width: none; transform-origin: 0 0; user-select: none; -webkit-user-drag: none; will-change: transform; }
 .khung-ve #svg { position: absolute; inset: 0; width: 100%; height: 100%; }
 #svg.map-mode { background: transparent; pointer-events: none; cursor: default; }
 #svg.map-mode * { pointer-events: none; }
@@ -609,3 +609,12 @@ body.che-do-nhe *, body.che-do-nhe *::before, body.che-do-nhe *::after {
 .tt-stt { flex: 0 0 26px; color: var(--muted); font-weight: 700; }
 .tt-ten { flex: 1; font-weight: 600; }
 .tt-ct { flex: 0 0 auto; color: var(--muted); font-family: monospace; font-size: 12.5px; }
+
+/* =====================================================
+   NHÌN ĐỒ THỊ CHO DỄ (js/giao_dien/che_do_de_nhin.js): tên địa điểm, nhãn cạnh, cỡ chữ, độ đậm bản đồ nền
+   ===================================================== */
+.ht-box { margin-top: 14px; padding: 10px 12px; border: 1px dashed var(--line); border-radius: 12px; }
+.ht-box input[type="range"] { padding: 0; margin-top: 4px; height: 6px; cursor: pointer; }
+.ht-box label small { font-weight: 800; color: var(--a1); }
+.ten-ruot { display: none; }
+#svg g:hover > .ten-ruot { display: inline; }   /* tên địa điểm chỉ hiện khi rê chuột vào đỉnh */

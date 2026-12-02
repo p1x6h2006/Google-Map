@@ -30,6 +30,8 @@ const COLOR_INPUTS = { node: "nodeColor", border: "nodeBorderColor", edge: "edge
 //   Đổi bằng nút "Nhãn số / Nhãn chữ" (chonKieuNhan trong doi_giao_dien.js).
 // -----------------------------------------------------
 let kieuNhan = "so";
+// Cách HIỂN THỊ đồ thị cho dễ nhìn (che_do_de_nhin.js): ten = tên địa điểm "hien" | "ruot" (chỉ hiện khi rê chuột vào đỉnh) | "an"; canh = nhãn cạnh "day" (x,y) · w | "tl" chỉ w | "an" ẩn; co = cỡ chữ nhãn (px); nen = độ đậm ảnh bản đồ nền (%)
+let hienThi = { ten: "hien", canh: "day", co: 13, nen: 100 };
 const chuCai = i => {                       // 0->A, 25->Z, 26->AA, 27->AB, …
     let s = "";
     i = Number(i);

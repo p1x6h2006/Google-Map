@@ -64,8 +64,16 @@ function nhanCanh(index) {
     return w !== undefined ? `(${nhanDinh(x)},${nhanDinh(y)})${sao} · ${w}` : `(${nhanDinh(x)},${nhanDinh(y)})${sao}`;
 }
 
+// Nhãn cạnh theo chế độ hiển thị (hienThi.canh): đầy đủ | chỉ trọng số | ẩn (khi ẩn vẫn giữ tiền tố ✔/✖/# của thuật toán đang tô)
+function nhanCanhHienThi(index) {
+    if (hienThi.canh === "an") return "";
+    if (hienThi.canh === "tl" && edges[index].w !== undefined) return edges[index].w + (canhThemNPT.has(index) ? "*" : "");
+    return nhanCanh(index);
+}
+
 function taoNhan(x, y, text, hl) {
-    el("text", { x, y, class: hl ? "edge-label euler-label" : "edge-label" }).textContent = text;
+    if (!text.trim()) return;   // chế độ ẩn nhãn cạnh: không vẽ gì
+    el("text", { x, y, class: hl ? "edge-label euler-label" : "edge-label", style: `font-size:${hienThi.co}px` }).textContent = text;
 }
 
 // Vẽ một cạnh. Cách vẽ theo loại đồ thị:
@@ -87,7 +95,7 @@ function veCanh(x, y, index) {
     const mauCanh = buoc ? MAU_EULER : kBuoc ? MAU_KRUSKAL : kTam ? MAU_DIJKSTRA_TAM : kXam ? MAU_DIJKSTRA_XAM : kLoai ? MAU_KRUSKAL_LOAI : vuaThem ? MAU_NPT_HIENTAI : them ? MAU_THEM : P.edge;
     const mauGlow = buoc ? MAU_EULER : kBuoc ? MAU_KRUSKAL : kTam ? MAU_DIJKSTRA_TAM : kXam ? MAU_DIJKSTRA_XAM : kLoai ? MAU_KRUSKAL_LOAI : vuaThem ? MAU_NPT_HIENTAI : them ? MAU_THEM : P.glow;
     const dayNet = buoc ? 6 : kBuoc ? 7 : kTam ? 6 : kXam ? 3 : kLoai ? 4 : vuaThem ? 7 : them ? 5 : 4;
-    const nhan = (buoc ? `#${buoc} ` : kBuoc ? `✔${kBuoc} ` : kLoai ? "✖ " : vuaThem ? "＋ " : "") + nhanCanh(index);
+    const nhan = (buoc ? `#${buoc} ` : kBuoc ? `✔${kBuoc} ` : kLoai ? "✖ " : vuaThem ? "＋ " : "") + nhanCanhHienThi(index);
     const mui = buoc ? "url(#arrowHL)" : "url(#arrow)";
 
     // --- Vòng khuyên (chỉ loai 3 mới có) ---

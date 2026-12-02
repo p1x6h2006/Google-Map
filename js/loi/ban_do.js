@@ -168,7 +168,7 @@ function banDoCapNhatBuoc() {
 function banDoVeNhan(p, i, g) {
     const r = banKinhDinh();
     if (BD.bat && BD.diemChon === i) el("circle", { cx: p.x, cy: p.y, r: r + 7, fill: "none", stroke: "#f43f5e", "stroke-width": 3, "stroke-dasharray": "5 4", "pointer-events": "none" }, g);
-    if (p.ten) el("text", { x: p.x, y: p.y - r - 10, class: "edge-label ten-diem", style: "font-size:13px" }, g).textContent = p.ten;
+    if (p.ten && hienThi.ten !== "an") el("text", { x: p.x, y: p.y - r - 10, class: "edge-label ten-diem" + (hienThi.ten === "ruot" ? " ten-ruot" : ""), style: `font-size:${hienThi.co}px` }, g).textContent = p.ten;
 }
 
 // Các địa điểm CHƯA nằm trong đồ thị: chấm nhỏ bấm được, vẽ dưới cạnh và đỉnh (gọi trong veDoThi, ve_do_thi.js)

@@ -120,6 +120,31 @@
                 </div>
                 <div class="note hint" id="goiYNhan">Cạnh hiện dạng (0,1) · (2,3)…</div>
 
+                <!-- [Mục] Nhìn đồ thị cho dễ: giảm chồng chữ trên đồ thị (che_do_de_nhin.js) -->
+                <div class="ht-box">
+                    <div class="note tip" style="margin-top:0">👁 Nhìn đồ thị cho dễ</div>
+                    <div class="theme-switch">
+                        <button class="theme-btn" onclick="cheDoDeNhin()">👁 Chế độ dễ nhìn</button>
+                        <button class="theme-btn" onclick="macDinhHienThi()">↺ Mặc định</button>
+                    </div>
+                    <label for="htTen">Tên địa điểm trên đỉnh</label>
+                    <select id="htTen" onchange="datHienThi()">
+                        <option value="hien">Luôn hiện</option>
+                        <option value="ruot">Chỉ hiện khi rê chuột vào đỉnh</option>
+                        <option value="an">Ẩn</option>
+                    </select>
+                    <label for="htCanh">Nhãn cạnh</label>
+                    <select id="htCanh" onchange="datHienThi()">
+                        <option value="day">Đầy đủ: (x,y) · trọng số</option>
+                        <option value="tl">Chỉ trọng số</option>
+                        <option value="an">Ẩn nhãn cạnh</option>
+                    </select>
+                    <label for="htCo">Cỡ chữ nhãn: <small id="htCoTxt"></small></label>
+                    <input type="range" id="htCo" min="9" max="18" step="1" oninput="datHienThi()">
+                    <label for="htNen">Độ đậm bản đồ nền: <small id="htNenTxt"></small></label>
+                    <input type="range" id="htNen" min="0" max="100" step="5" oninput="datHienThi()">
+                </div>
+
                 <!-- [Mục] Chọn màu đỉnh, cạnh, viền, glow (apDungMauDoThi trong doi_giao_dien.js) -->
                 <div class="color-row">
                     <div class="color-box"><label for="nodeColor">Màu đỉnh</label><input type="color" id="nodeColor" value="#60a5fa"></div>
@@ -259,6 +284,7 @@
     <script src="js/dung_chung/trang_thai.js"></script>
     <script src="js/dung_chung/kiem_tra.js"></script>
     <script src="js/giao_dien/doi_giao_dien.js"></script>
+    <script src="js/giao_dien/che_do_de_nhin.js"></script>   <!-- nhìn đồ thị cho dễ: ẩn bớt nhãn, chỉnh cỡ chữ, làm mờ bản đồ nền -->
     <script src="js/loi/chinh_sua_canh.js"></script>
     <script src="js/loi/ve_do_thi.js"></script>
     <script src="js/loi/dieu_khien_buoc.js"></script>
