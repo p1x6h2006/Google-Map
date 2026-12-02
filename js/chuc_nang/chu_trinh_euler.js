@@ -185,7 +185,26 @@ function htmlDayEuler(r, soCanhGoc) {
         `<span class="euler-v">${nhanDinh(v)}</span>` + (i < r.es.length
             ? `<span class="euler-e" title="cạnh e${r.es[i] + 1}${r.es[i] >= soCanhGoc ? " (cạnh thêm)" : ""}">${gach} e${r.es[i] + 1}${r.es[i] >= soCanhGoc ? "*" : ""} ${gach}</span>` : "")
     ).join("") + "</div>" +
-    `<div class="euler-line">${r.vs.map(nhanDinh).join(" → ")}</div>`;
+    `<div class="euler-line">${r.vs.map(nhanDinh).join(" → ")}</div>` +
+    htmlTomTatEuler(r);
+}
+
+// Khung tóm tắt giống Dijkstra: xuất phát từ đâu, đi bao nhiêu cạnh, tổng độ dài + tên các địa điểm theo thứ tự đi
+function htmlTomTatEuler(r) {
+    const gach = coHuong() ? "→" : "–";
+    const dau = r.vs[0], cuoi = r.vs[r.vs.length - 1];
+    const tong = r.tong !== undefined ? ` : <b>${fmtDoDai(r.tong)}</b>` : "";
+    let h = khungTomTat(`Từ <b>${dinhCoTen(dau)}</b> → <b>${dinhCoTen(cuoi)}</b> (quay về điểm xuất phát)${tong} | ${r.es.length} cạnh`);
+    // tên từng chặng: “Tên A – Tên B (độ dài)”
+    h += '<div class="tt-chang">' + r.es.map((ei, i) => {
+        const e = edges[ei] || {};
+        const a = r.vs[i], b = r.vs[i + 1];
+        const ten = v => tenDiaDiem(v) || nhanDinh(v);
+        return `<div class="tt-dong"><span class="tt-stt">${i + 1}</span><span class="tt-ten">${ten(a)} ${gach} ${ten(b)}</span>` +
+            `<span class="tt-ct">e${ei + 1}${e.w !== undefined ? " · " + fmtDoDai(e.w) : ""}</span></div>`;
+    }).join("") + "</div>";
+    h += `<div class="tt-khung tt-lotrinh">Lộ trình: ${duongCoTen(r.vs)}</div>`;
+    return h;
 }
 
 function htmlNutEuler() {

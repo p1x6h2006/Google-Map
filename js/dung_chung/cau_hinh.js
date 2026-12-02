@@ -49,3 +49,17 @@ function docDinh(v) {
     }
     return NaN;
 }
+
+
+// ---- Tên địa điểm của đỉnh (dùng cho khung kết quả Euler / Prim / Dijkstra) ----
+// tenDiaDiem(i)  -> "Quán Lẩu Bò Anh Vũ" (hoặc nhãn đỉnh nếu đỉnh chưa gắn địa điểm)
+// dinhCoTen(i)   -> "5 (Quán Lẩu Bò Anh Vũ)"  giống dòng “Từ 1 (Cảng Phan Thiết) → 22 (…)”
+const tenDiaDiem = i => (nodes[i] && nodes[i].ten) || "";
+const dinhCoTen = i => tenDiaDiem(i) ? `${nhanDinh(i)} (${tenDiaDiem(i)})` : nhanDinh(i);
+const duongCoTen = ds => ds.map(dinhCoTen).join(" → ");
+
+// Đổi đơn vị đo: trọng số tính bằng mét, từ 1000 m trở lên hiện thành km
+const fmtDoDai = m => Math.abs(m) >= 1000 ? `${Math.round(m / 10) / 100} km` : `${Math.round(m * 100) / 100} m`;
+
+// Khung tóm tắt kiểu Dijkstra: “Từ A (tên) → B (tên): độ dài | Lộ trình: …”
+const khungTomTat = noiDung => `<div class="tt-khung">${noiDung}</div>`;

@@ -169,6 +169,19 @@ function htmlPrim() {
         text += `<div class="euler-no">✖ Đồ thị không liên thông (${kq.soThanhPhan} thành phần) nên Prim chỉ phủ được thành phần chứa đỉnh ${nhanDinh(kq.start)}.</div>`;
         text += `<div class="npt-total">Cây khung của thành phần đó (${kq.chon.length} cạnh): ${kq.chon.map(i => fmt(trongSoCanh(edges[i]))).join(" + ") || "0"} = ${fmt(kq.tong)}</div>`;
     }
+    text += htmlTomTatPrim(kq);
     if (edges.some(e => e.w === undefined)) text += ghiChu("Cạnh nhập không có trọng số được tính w = 1.");
     return text + "</div>";
+}
+
+// Khung tóm tắt giống Dijkstra: tập cạnh cây khung kèm tên địa điểm hai đầu + tổng trọng số
+function htmlTomTatPrim(kq) {
+    const ten = v => tenDiaDiem(v) || nhanDinh(v);
+    let h = khungTomTat(`Cây khung nhỏ nhất bắt đầu từ <b>${dinhCoTen(kq.start)}</b> : <b>${fmtDoDai(kq.tong)}</b> | ${kq.chon.length} cạnh`);
+    h += '<div class="tt-chang">' + kq.chon.map((ei, i) => {
+        const e = edges[ei];
+        return `<div class="tt-dong"><span class="tt-stt">${i + 1}</span><span class="tt-ten">${ten(e.x)} – ${ten(e.y)}</span>` +
+            `<span class="tt-ct">(${nhanDinh(e.x)},${nhanDinh(e.y)}) · ${fmtDoDai(trongSoCanh(e))}</span></div>`;
+    }).join("") + "</div>";
+    return h;
 }

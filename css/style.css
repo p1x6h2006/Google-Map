@@ -630,3 +630,17 @@ body.che-do-nhe *, body.che-do-nhe *::before, body.che-do-nhe *::after {
 .nut-mo-rong:focus-visible { outline: 3px solid var(--a3); outline-offset: 2px; }
 .nut-mo-rong-mt { display: block; margin-top: -3px; }
 @media (max-width: 900px) { .nut-mo-rong { display: none; } .container.info-rong .info-area { width: 100%; flex: 0 0 auto; margin-left: 0; } }
+
+
+/* =====================================================
+   KHUNG TÓM TẮT CÓ TÊN ĐỊA ĐIỂM (Euler / Prim) - kiểu khung Dijkstra
+   .tt-khung : thanh tóm tắt | .tt-chang : danh sách từng chặng | .tt-lotrinh : lộ trình ghi bằng tên
+   ===================================================== */
+.tt-khung { margin-top: 10px; padding: 10px 14px; border-radius: 10px; background: rgba(59,130,246,.10); border: 1px solid rgba(59,130,246,.30); font-size: 14px; line-height: 1.5; word-break: break-word; }
+.tt-lotrinh { background: rgba(16,185,129,.10); border-color: rgba(16,185,129,.30); font-weight: 600; }
+.tt-chang { margin-top: 8px; max-height: 260px; overflow-y: auto; border: 1px solid rgba(148,163,184,.35); border-radius: 10px; }
+.tt-dong { display: flex; gap: 8px; align-items: baseline; padding: 6px 10px; font-size: 13.5px; border-bottom: 1px solid rgba(148,163,184,.2); }
+.tt-dong:last-child { border-bottom: 0; }
+.tt-stt { flex: 0 0 26px; color: var(--muted); font-weight: 700; }
+.tt-ten { flex: 1; font-weight: 600; }
+.tt-ct { flex: 0 0 auto; color: var(--muted); font-family: monospace; font-size: 12.5px; }
