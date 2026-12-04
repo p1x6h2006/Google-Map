@@ -150,8 +150,24 @@ function banDoDongBo() {
     if (chuKy !== BD.chuKy) { BD.chuKy = chuKy; banDoVeDanhSach(); }
 }
 
+// Ô thống kê: số điểm (đỉnh) và số cạnh đã tạo. Gọi mỗi lần vẽ lại nên chỉ ghi khi chữ thay đổi
+function banDoCapNhatThongKe() {
+    const dat = (id, v) => { const e = $(id); if (e && e.textContent !== String(v)) e.textContent = v; };
+    const soDiem = coDoThi() ? n : 0;
+    const soCanh = soDiem ? edges.length : 0;
+    dat("bdSoDiem", soDiem);
+    dat("bdSoDiemPhu", `/ ${DIA_DIEM.length} địa điểm`);
+    dat("bdSoCanh", soCanh);
+    // điểm chưa nối cạnh nào (điểm rời): gợi ý để biết còn điểm chưa được nối
+    const coCanh = new Set();
+    edges.forEach(e => { coCanh.add(e.x); coCanh.add(e.y); });
+    const roi = soDiem - [...coCanh].filter(i => nodes[i]).length;
+    dat("bdSoCanhPhu", soDiem && roi > 0 ? `${roi} điểm chưa nối` : "");
+}
+
 // Dòng hướng dẫn bước hiện tại
 function banDoCapNhatBuoc() {
+    banDoCapNhatThongKe();
     const t = $("bdBuoc");
     if (!t) return;
     const s = !coDoThi()

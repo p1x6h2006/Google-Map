@@ -542,6 +542,12 @@ button:disabled { opacity: .45; pointer-events: none; }
 .bd-bar button { font-size: 13px; }
 .bd-bar button.dang-bat, .bd-che-do button.dang-bat { outline: 3px solid #f59e0b; outline-offset: 1px; filter: brightness(1.12); }
 
+/* Thống kê số điểm / số cạnh đã tạo (đầu mục Bản đồ) */
+.bd-thong-ke { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 10px; }
+.bd-tk { display: flex; flex-direction: column; align-items: flex-start; gap: 2px; padding: 8px 12px; border: 1px solid var(--line); border-radius: 12px; background: color-mix(in srgb, var(--a2) 10%, var(--field)); }
+.bd-tk-so { font-size: 26px; font-weight: 800; line-height: 1.1; background: linear-gradient(90deg, var(--a1), var(--a2)); -webkit-background-clip: text; background-clip: text; color: transparent; }
+.bd-tk-nhan { font-size: 13px; font-weight: 700; color: var(--text); }
+.bd-tk-phu { min-height: 14px; font-size: 11px; color: var(--muted); }
 .bd-hang { display: flex; gap: 8px; flex-wrap: wrap; }
 .bd-hang button { flex: 1 1 130px; margin-top: 8px; padding: 9px 8px; font-size: 13px; }
 .bd-chk { display: flex; gap: 8px; align-items: flex-start; margin-top: 12px; font-size: 13px; line-height: 1.4; cursor: pointer; }

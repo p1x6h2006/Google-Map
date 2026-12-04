@@ -56,6 +56,20 @@
                     <div class="giai-body mst-body">
                         <div class="note tip" id="bdBuoc"></div>
 
+                        <!-- Thống kê nhanh: số điểm và số cạnh đã tạo (cập nhật trong banDoCapNhatThongKe, js/loi/ban_do.js) -->
+                        <div class="bd-thong-ke" id="bdThongKe" aria-live="polite">
+                            <div class="bd-tk">
+                                <span class="bd-tk-so" id="bdSoDiem">0</span>
+                                <span class="bd-tk-nhan">📍 Điểm đã tạo</span>
+                                <small class="bd-tk-phu" id="bdSoDiemPhu"></small>
+                            </div>
+                            <div class="bd-tk">
+                                <span class="bd-tk-so" id="bdSoCanh">0</span>
+                                <span class="bd-tk-nhan">🔗 Cạnh đã nối</span>
+                                <small class="bd-tk-phu" id="bdSoCanhPhu"></small>
+                            </div>
+                        </div>
+
                         <h3>Bấm bản đồ để…</h3>
                         <div class="bd-hang bd-che-do">
                             <button type="button" id="bdChe_chon" onclick="banDoDatCheDo('chon')">📍 Thêm điểm</button>
